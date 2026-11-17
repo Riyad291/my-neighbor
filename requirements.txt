@@ -1,0 +1,8 @@
+# PINNED. Do not upgrade without re-running tests/test_engine.py.
+# policyengine-us 1.771.2 is BROKEN: it imports spm_calculator.forecast,
+# which does not exist in any published spm-calculator (max 1.1.0).
+# Installing policyengine-us-data pulls that broken version. Don't.
+policyengine-us==2.140.3
+pandas>=2.0
+scikit-learn>=1.4
+pytest>=8.0

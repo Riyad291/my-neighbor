@@ -1,0 +1,31 @@
+# Secrets — never commit these
+.env
+.env.*
+!.env.example
+*.key
+secrets.*
+
+# Real data: PUMS files are large and you can re-download them.
+# data/synthetic.csv IS committed (seed=0, reproducible, 400 rows).
+data/pums_*
+data/*.zip
+data/raw/
+*.h5
+
+# Models
+*.pkl
+*.joblib
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+.ipynb_checkpoints/
