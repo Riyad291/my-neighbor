@@ -1,0 +1,7 @@
+{
+  "name": "nyc-benefits-navigator",
+  "private": true,
+  "scripts": {
+    "dev": ".venv/bin/python -m scripts.serve_web"
+  }
+}

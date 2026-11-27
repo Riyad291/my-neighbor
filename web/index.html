@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Describe your situation. Explore New York benefit programs and find clear, official next steps.">
+  <title>Neighbor — NYC Benefits Navigator</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true"><defs>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9H13a8.5 8.5 0 0 1 8 8v.5Z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7l8-4Z"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v15"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1V10Z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+  <symbol id="i-basket" viewBox="0 0 24 24"><path d="m7 9 5-7 5 7M3 9h18l-2 12H5L3 9Zm6 4v4m6-4v4"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M17 6V3L5 6m16 5h-6v5h6m-4-2.5h.1"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 10h14m-7-7v7m-4 5h.1m7.8 0h.1M8 18l-3 3m11-3 3 3"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 3C9 2 2 7 5 15s17 6 15-12ZM4 21 15 10"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Neighbor home"><span class="brand-mark">n<span>·</span></span><span>neighbor<span class="brand-sub">NYC BENEFITS NAVIGATOR</span></span></a>
+    <button class="new-chat" id="new-chat"><svg><use href="#i-plus"/></svg>New conversation</button>
+    <nav aria-label="Main navigation">
+      <button class="nav-item active" id="nav-chat" aria-current="page"><svg><use href="#i-chat"/></svg>Your conversation</button>
+      <button class="nav-item" id="nav-programs"><svg><use href="#i-grid"/></svg>Explore programs<span class="nav-count">7</span></button>
+    </nav>
+    <div class="sidebar-note"><span class="eyebrow">A LITTLE GUIDANCE GOES A LONG WAY</span><p>You don’t have to figure it all out on your own.</p><div class="city-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="city-caption">For New Yorkers. For what’s next.</span></div>
+    <div class="sidebar-bottom"><button id="about-button"><svg><use href="#i-info"/></svg>About this project</button><span>CUNY Tech Prep · Research prototype</span></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div><span class="topbar-title">A clearer path to support</span><span class="location-pill">New York City</span></div><button class="mode-pill" id="mode-button">Connecting…</button></header>
+    <div class="content-grid">
+      <main id="main">
+        <section id="conversation-view">
+          <div class="intro" id="intro"><div class="welcome-label"><span class="little-spark">✳</span>YOUR SITUATION. YOUR NEXT STEP.</div><h1>Life happens.<br> Let’s find your support.</h1><p>Tell us what’s going on. We’ll help you explore NYC benefits and make sense of what to do next.</p></div>
+          <div id="mode-notice" class="mode-notice" role="status"></div>
+          <div class="starter-section" id="starters"><div class="section-label">NOT SURE WHERE TO START? TRY A FICTIONAL HOUSEHOLD</div><div class="scenario-grid" id="scenarios"></div></div>
+          <section class="conversation" aria-label="Conversation"><div id="messages" aria-live="polite"></div><div id="thinking" class="thinking" hidden><span class="agent-avatar">n·</span><span>Finding a clearer next step<span class="dots">…</span></span></div></section>
+          <div class="compose-wrap"><div id="error" class="error" role="alert" hidden></div><form id="chat-form"><label class="sr-only" for="message">Describe your situation</label><textarea id="message" maxlength="4000" rows="3" placeholder="For example, I lost my job and need help with groceries and rent…"></textarea><div class="compose-bottom"><span><svg><use href="#i-shield"/></svg>No names, documents or SSNs needed</span><button type="submit" id="send">Find support<svg><use href="#i-chat"/></svg></button></div></form><p class="input-note">Program discovery is a starting point. The administering agency makes the final eligibility decision.</p></div>
+          <section class="matches-section" id="matches-section" hidden><div class="section-heading"><div><span class="eyebrow">YOUR NEXT POSSIBILITIES</span><h2>Programs to explore</h2></div><span id="match-count" class="quiet-label"></span></div><p class="section-description">Matched to the topics you shared. Each card takes you to an official source.</p><div class="program-grid" id="matches"></div></section>
+        </section>
+        <section id="programs-view" hidden><div class="catalog-intro"><span class="eyebrow">KNOW WHAT’S AVAILABLE</span><h1>A little support.<br>A lot of possibility.</h1><p>Explore our starting collection of NYC benefit programs. Current details and application steps come from official sources.</p></div><div class="filters" id="filters" role="group" aria-label="Filter programs"></div><div class="program-grid" id="catalog"></div><p class="input-note">This is a curated collection of seven programs, not a complete directory of NYC benefits.</p></section>
+      </main>
+      <aside class="context-panel" aria-label="Household and next steps"><section class="household-card"><div class="panel-heading"><span class="panel-icon"><svg><use href="#i-home"/></svg></span><h2>Your household</h2></div><p class="panel-description">A little context helps us find a better starting point.</p><dl id="household-facts"></dl><div class="fact-note"><svg><use href="#i-check"/></svg>Only facts you’ve shared</div></section>
+        <section class="steps-card"><span class="eyebrow">HERE’S HOW WE HELP</span><ol><li><span class="step-symbol"><svg><use href="#i-chat"/></svg></span><div><strong>Share your situation</strong><p>Your own words are a good start.</p></div></li><li><span class="step-symbol"><svg><use href="#i-grid"/></svg></span><div><strong>Explore your options</strong><p>Find programs related to your needs.</p></div></li><li><span class="step-symbol"><svg><use href="#i-book"/></svg></span><div><strong>Take the next step</strong><p>Get clear guidance and official links.</p></div></li></ol></section>
+        <section class="screening-card"><div class="screening-top"><svg><use href="#i-info"/></svg><strong>Research screening</strong></div><p>The optional calculator uses 2025 rules. It cannot confirm current eligibility.</p><button id="screen-button" disabled>Run 2025 model</button><p id="screen-hint" class="screen-hint">Confirm household facts to try it.</p><div id="screen-result" hidden></div></section>
+        <details class="activity"><summary>Under the hood</summary><p>Tools used in this conversation</p><ul id="tool-trace"><li>No tools called yet.</li></ul></details>
+      </aside>
+    </div>
+    <footer class="footer"><span>Built with care for New Yorkers.</span><span>Independent research project · Not a government service</span></footer>
+  </div>
+</div>
+<dialog id="about-dialog"><button class="dialog-close" id="close-about" aria-label="Close"><svg><use href="#i-close"/></svg></button><span class="eyebrow">MEET NEIGHBOR</span><h2>Good guidance starts<br>with your situation.</h2><p>Neighbor is a CUNY Tech Prep research project exploring conversational access to benefit information.</p><h3>What this version does</h3><p>It searches a reviewed catalog of seven programs and links to official application guidance. Live mode uses Claude to ask follow-up questions. Guided demo mode uses scripted examples and keyword search, without an LLM.</p><h3>Your information</h3><p>Conversations stay in this server’s memory for up to one hour. In live mode, messages are also sent to Anthropic. Start with fictional information while testing. No documents or identifying details are needed.</p><h3>Screening limits</h3><ul id="limitations"></ul><p class="quiet-label">Program summaries reviewed November 26, 2026. Always check the official source for current details.</p></dialog>
+</body>
+</html>

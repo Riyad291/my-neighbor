@@ -67,3 +67,21 @@ def test_married_builds_one_marital_unit():
 def test_features_mark_unasked_as_nan():
     f = HouseholdProfile().features()
     assert math.isnan(f["n_adults"]) and math.isnan(f["total_income"])
+
+
+def test_agent_routes_confirmed_profile_to_real_engine():
+    from src.agent import BenefitsAgent
+    from src.cli import DemoModel
+    agent = BenefitsAgent(DemoModel())
+    agent.state.update({
+        "state": "NY", "n_adults": 1, "n_children": 0,
+        "is_married": False, "rent": 0,
+        "adults.0.age": 40, "adults.0.employment_income": 180000,
+        "adults.0.self_employment_income": 0, "adults.0.social_security": 0,
+        "adults.0.is_disabled": False, "adults.0.is_pregnant": False,
+    })
+    result = agent.execute("screen_benefits", {})
+    assert result["year"] == 2025
+    assert "snap" in result["could_not_confirm"]
+    assert result["limitations"]
+
