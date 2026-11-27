@@ -1,0 +1,4 @@
+# Minimal agent tests and offline demo do not require PolicyEngine.
+anthropic>=0.40,<1
+python-dotenv>=1,<2
+pytest>=8,<10
