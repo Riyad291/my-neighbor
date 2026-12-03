@@ -26,11 +26,13 @@ def test_demo_conversation_then_historical_screening(app):
         assert data["answers"]["adults.0.employment_income"] == 24000
         assert data["missing"] == []
         assert "snap" in [p["id"] for p in data["programs"]]
-        assert data["screening"] is None
         assert all(p["status"] == "Worth exploring" for p in data["programs"])
+        # Every answer is known, so the interviewer runs the calculator without being asked.
+        assert data["screening"]["year"] == 2025 and data["screen_calls"] == 1
+        assert "may qualify" in data["messages"][-1]["text"]
         screened = client.post("/api/chat", json={"message": "Run the historical screening."}).json()
         assert screened["screening"]["year"] == 2025
-        assert screened["screen_calls"] == 1
+        assert screened["screen_calls"] == 1          # same facts: cached, not recalculated
 
 
 def test_clients_are_isolated_and_reset_clears_facts(app):
@@ -84,14 +86,18 @@ def test_correction_does_not_display_stale_screening(app):
         client.post("/api/chat", json={"message":SCENARIOS[0]["text"]})
         client.post("/api/chat", json={"message":"Run the historical screening."})
         updated=client.post("/api/chat", json={"message":SCENARIOS[1]["text"]}).json()
-        assert updated["screening"] is None
+        # New facts: the old result is never shown; the interviewer recalculates.
+        assert updated["screen_calls"] == 2 and updated["answers"]["n_children"] == 0
 
 
 def test_search_is_topic_discovery_without_claimed_eligibility():
     matches=search_programs("rent eviction heat")
     assert "one_shot_deal" in [p["id"] for p in matches]
     assert "heap" in [p["id"] for p in matches]
-    assert all(p["source_url"].startswith("https://access.nyc.gov/") for p in matches)
+    official = ("https://access.nyc.gov/", "https://www.nyc.gov/", "https://nyc988.cityofnewyork.us/",
+                "https://www.schools.nyc.gov/", "https://www.bklynlibrary.org/", "https://www.culturepass.nyc/",
+                "https://cityparksfoundation.org/")
+    assert all(p["source_url"].startswith(official) for p in matches)
     assert search_programs("quantum mechanics") == []
 
 
@@ -111,3 +117,16 @@ def test_frontend_and_config_do_not_expose_credentials(app):
         assert "Life happens" in html.text
         assert "frame-ancestors 'none'" in html.headers["content-security-policy"]
         assert client.get("/assets/app.js").status_code == 200
+
+
+def test_voice_only_interface_is_served(app):
+    with TestClient(app) as client:
+        response=client.get("/")
+        html=response.text
+        assert "Let’s find your support" in html
+        assert 'id="orb"' in html
+        assert "<textarea" not in html          # voice only: no typed chat box
+        script=client.get("/assets/app.js")
+        assert script.status_code == 200 and "SpeechRecognition" in script.text
+        # Speech is handled in the browser; the page still connects only to its own server.
+        assert "connect-src 'self'" in response.headers["content-security-policy"]

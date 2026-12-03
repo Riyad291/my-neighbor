@@ -1,0 +1,434 @@
+[
+ {
+  "test_households": 400,
+  "programs": {
+   "snap": {
+    "positive_rate": 0.545,
+    "accuracy": 0.99,
+    "brier": 0.0145,
+    "auc": 0.999
+   },
+   "medicaid": {
+    "positive_rate": 0.578,
+    "accuracy": 0.925,
+    "brier": 0.0536,
+    "auc": 0.982
+   },
+   "eitc": {
+    "positive_rate": 0.312,
+    "accuracy": 0.943,
+    "brier": 0.0461,
+    "auc": 0.971
+   },
+   "ctc": {
+    "positive_rate": 0.562,
+    "accuracy": 1.0,
+    "brier": 0.0028,
+    "auc": 1.0
+   },
+   "wic": {
+    "positive_rate": 0.163,
+    "accuracy": 0.995,
+    "brier": 0.0058,
+    "auc": 1.0
+   },
+   "tanf": {
+    "positive_rate": 0.138,
+    "accuracy": 0.983,
+    "brier": 0.0129,
+    "auc": 0.998
+   },
+   "free_school_meals": {
+    "positive_rate": 0.318,
+    "accuracy": 0.988,
+    "brier": 0.0133,
+    "auc": 0.997
+   },
+   "aca_ptc": {
+    "positive_rate": 0.19,
+    "accuracy": 0.95,
+    "brier": 0.0466,
+    "auc": 0.954
+   }
+  },
+  "partial_log_loss": 0.298,
+  "partial_brier": 0.0976,
+  "calibration_error": 0.0138,
+  "full_brier": 0.0245,
+  "fixed_order": {
+   "avg_topics_asked": 10.48,
+   "missed_benefit_rate": 0.0455,
+   "false_hope_rate": 0.0192
+  },
+  "learned_order": {
+   "avg_topics_asked": 10.24,
+   "missed_benefit_rate": 0.0455,
+   "false_hope_rate": 0.0192
+  },
+  "full_questionnaire_topics": 11.07,
+  "train_households": 600,
+  "train_seconds": 29.7,
+  "round": 0,
+  "promoted": true
+ },
+ {
+  "test_households": 400,
+  "programs": {
+   "snap": {
+    "positive_rate": 0.545,
+    "accuracy": 0.985,
+    "brier": 0.0147,
+    "auc": 0.999
+   },
+   "medicaid": {
+    "positive_rate": 0.578,
+    "accuracy": 0.935,
+    "brier": 0.0414,
+    "auc": 0.99
+   },
+   "eitc": {
+    "positive_rate": 0.312,
+    "accuracy": 0.965,
+    "brier": 0.0323,
+    "auc": 0.978
+   },
+   "ctc": {
+    "positive_rate": 0.562,
+    "accuracy": 1.0,
+    "brier": 0.0,
+    "auc": 1.0
+   },
+   "wic": {
+    "positive_rate": 0.163,
+    "accuracy": 0.998,
+    "brier": 0.0045,
+    "auc": 1.0
+   },
+   "tanf": {
+    "positive_rate": 0.138,
+    "accuracy": 0.988,
+    "brier": 0.0108,
+    "auc": 1.0
+   },
+   "free_school_meals": {
+    "positive_rate": 0.318,
+    "accuracy": 0.993,
+    "brier": 0.011,
+    "auc": 0.996
+   },
+   "aca_ptc": {
+    "positive_rate": 0.19,
+    "accuracy": 0.95,
+    "brier": 0.0404,
+    "auc": 0.981
+   }
+  },
+  "partial_log_loss": 0.2953,
+  "partial_brier": 0.0969,
+  "calibration_error": 0.0159,
+  "full_brier": 0.0194,
+  "fixed_order": {
+   "avg_topics_asked": 10.9,
+   "missed_benefit_rate": 0.0401,
+   "false_hope_rate": 0.0144
+  },
+  "learned_order": {
+   "avg_topics_asked": 10.87,
+   "missed_benefit_rate": 0.0401,
+   "false_hope_rate": 0.0144
+  },
+  "full_questionnaire_topics": 11.07,
+  "train_households": 800,
+  "train_seconds": 45.1,
+  "round": 1,
+  "promoted": true
+ },
+ {
+  "test_households": 400,
+  "programs": {
+   "snap": {
+    "positive_rate": 0.545,
+    "accuracy": 0.988,
+    "brier": 0.016,
+    "auc": 0.999
+   },
+   "medicaid": {
+    "positive_rate": 0.578,
+    "accuracy": 0.945,
+    "brier": 0.0438,
+    "auc": 0.99
+   },
+   "eitc": {
+    "positive_rate": 0.312,
+    "accuracy": 0.968,
+    "brier": 0.0299,
+    "auc": 0.988
+   },
+   "ctc": {
+    "positive_rate": 0.562,
+    "accuracy": 1.0,
+    "brier": 0.0,
+    "auc": 1.0
+   },
+   "wic": {
+    "positive_rate": 0.163,
+    "accuracy": 1.0,
+    "brier": 0.0041,
+    "auc": 1.0
+   },
+   "tanf": {
+    "positive_rate": 0.138,
+    "accuracy": 0.983,
+    "brier": 0.0143,
+    "auc": 0.999
+   },
+   "free_school_meals": {
+    "positive_rate": 0.318,
+    "accuracy": 0.993,
+    "brier": 0.0087,
+    "auc": 0.997
+   },
+   "aca_ptc": {
+    "positive_rate": 0.19,
+    "accuracy": 0.953,
+    "brier": 0.0374,
+    "auc": 0.982
+   }
+  },
+  "partial_log_loss": 0.3017,
+  "partial_brier": 0.0991,
+  "calibration_error": 0.025,
+  "full_brier": 0.0193,
+  "fixed_order": {
+   "avg_topics_asked": 10.92,
+   "missed_benefit_rate": 0.0365,
+   "false_hope_rate": 0.0135
+  },
+  "learned_order": {
+   "avg_topics_asked": 10.81,
+   "missed_benefit_rate": 0.0365,
+   "false_hope_rate": 0.0135
+  },
+  "full_questionnaire_topics": 11.07,
+  "train_households": 1000,
+  "train_seconds": 175.9,
+  "round": 2,
+  "promoted": false
+ },
+ {
+  "test_households": 400,
+  "programs": {
+   "snap": {
+    "positive_rate": 0.545,
+    "accuracy": 0.988,
+    "brier": 0.0133,
+    "auc": 1.0
+   },
+   "medicaid": {
+    "positive_rate": 0.578,
+    "accuracy": 0.968,
+    "brier": 0.038,
+    "auc": 0.991
+   },
+   "eitc": {
+    "positive_rate": 0.312,
+    "accuracy": 0.97,
+    "brier": 0.0314,
+    "auc": 0.993
+   },
+   "ctc": {
+    "positive_rate": 0.562,
+    "accuracy": 1.0,
+    "brier": 0.0,
+    "auc": 1.0
+   },
+   "wic": {
+    "positive_rate": 0.163,
+    "accuracy": 1.0,
+    "brier": 0.0019,
+    "auc": 1.0
+   },
+   "tanf": {
+    "positive_rate": 0.138,
+    "accuracy": 0.988,
+    "brier": 0.0147,
+    "auc": 0.999
+   },
+   "free_school_meals": {
+    "positive_rate": 0.318,
+    "accuracy": 0.99,
+    "brier": 0.0099,
+    "auc": 0.996
+   },
+   "aca_ptc": {
+    "positive_rate": 0.19,
+    "accuracy": 0.953,
+    "brier": 0.0384,
+    "auc": 0.986
+   }
+  },
+  "partial_log_loss": 0.3,
+  "partial_brier": 0.0989,
+  "calibration_error": 0.0279,
+  "full_brier": 0.0184,
+  "fixed_order": {
+   "avg_topics_asked": 10.94,
+   "missed_benefit_rate": 0.0365,
+   "false_hope_rate": 0.0082
+  },
+  "learned_order": {
+   "avg_topics_asked": 10.71,
+   "missed_benefit_rate": 0.0365,
+   "false_hope_rate": 0.0082
+  },
+  "full_questionnaire_topics": 11.07,
+  "train_households": 1200,
+  "train_seconds": 62.4,
+  "round": 3,
+  "promoted": false
+ },
+ {
+  "test_households": 400,
+  "programs": {
+   "snap": {
+    "positive_rate": 0.545,
+    "accuracy": 0.99,
+    "brier": 0.0089,
+    "auc": 1.0
+   },
+   "medicaid": {
+    "positive_rate": 0.578,
+    "accuracy": 0.96,
+    "brier": 0.034,
+    "auc": 0.993
+   },
+   "eitc": {
+    "positive_rate": 0.312,
+    "accuracy": 0.975,
+    "brier": 0.0245,
+    "auc": 0.994
+   },
+   "ctc": {
+    "positive_rate": 0.562,
+    "accuracy": 1.0,
+    "brier": 0.0,
+    "auc": 1.0
+   },
+   "wic": {
+    "positive_rate": 0.163,
+    "accuracy": 1.0,
+    "brier": 0.0023,
+    "auc": 1.0
+   },
+   "tanf": {
+    "positive_rate": 0.138,
+    "accuracy": 0.985,
+    "brier": 0.0115,
+    "auc": 0.999
+   },
+   "free_school_meals": {
+    "positive_rate": 0.318,
+    "accuracy": 0.988,
+    "brier": 0.0099,
+    "auc": 0.996
+   },
+   "aca_ptc": {
+    "positive_rate": 0.19,
+    "accuracy": 0.953,
+    "brier": 0.0329,
+    "auc": 0.986
+   }
+  },
+  "partial_log_loss": 0.2937,
+  "partial_brier": 0.0974,
+  "calibration_error": 0.0179,
+  "full_brier": 0.0155,
+  "fixed_order": {
+   "avg_topics_asked": 10.41,
+   "missed_benefit_rate": 0.0294,
+   "false_hope_rate": 0.013
+  },
+  "learned_order": {
+   "avg_topics_asked": 10.33,
+   "missed_benefit_rate": 0.0294,
+   "false_hope_rate": 0.013
+  },
+  "full_questionnaire_topics": 11.07,
+  "train_households": 1400,
+  "train_seconds": 49.2,
+  "round": 4,
+  "promoted": false
+ },
+ {
+  "test_households": 400,
+  "programs": {
+   "snap": {
+    "positive_rate": 0.545,
+    "accuracy": 0.995,
+    "brier": 0.0095,
+    "auc": 1.0
+   },
+   "medicaid": {
+    "positive_rate": 0.578,
+    "accuracy": 0.948,
+    "brier": 0.0343,
+    "auc": 0.992
+   },
+   "eitc": {
+    "positive_rate": 0.312,
+    "accuracy": 0.973,
+    "brier": 0.0247,
+    "auc": 0.995
+   },
+   "ctc": {
+    "positive_rate": 0.562,
+    "accuracy": 1.0,
+    "brier": 0.0,
+    "auc": 1.0
+   },
+   "wic": {
+    "positive_rate": 0.163,
+    "accuracy": 1.0,
+    "brier": 0.0024,
+    "auc": 1.0
+   },
+   "tanf": {
+    "positive_rate": 0.138,
+    "accuracy": 0.988,
+    "brier": 0.0128,
+    "auc": 0.999
+   },
+   "free_school_meals": {
+    "positive_rate": 0.318,
+    "accuracy": 0.99,
+    "brier": 0.0101,
+    "auc": 0.996
+   },
+   "aca_ptc": {
+    "positive_rate": 0.19,
+    "accuracy": 0.953,
+    "brier": 0.0326,
+    "auc": 0.986
+   }
+  },
+  "partial_log_loss": 0.2946,
+  "partial_brier": 0.0977,
+  "calibration_error": 0.0213,
+  "full_brier": 0.0158,
+  "fixed_order": {
+   "avg_topics_asked": 10.43,
+   "missed_benefit_rate": 0.0312,
+   "false_hope_rate": 0.013
+  },
+  "learned_order": {
+   "avg_topics_asked": 10.36,
+   "missed_benefit_rate": 0.0312,
+   "false_hope_rate": 0.013
+  },
+  "full_questionnaire_topics": 11.07,
+  "train_households": 1400,
+  "train_seconds": 22.0,
+  "round": 5,
+  "promoted": true
+ }
+]

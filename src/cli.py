@@ -41,8 +41,9 @@ def main():
     if not os.environ.get("ANTHROPIC_API_KEY") or not os.environ.get("ANTHROPIC_MODEL"):
         parser.error("Set ANTHROPIC_API_KEY and ANTHROPIC_MODEL in .env, or use --demo.")
     from .llm import ClaudeModel
+    from .stopping import load_policy
     model = ClaudeModel(os.environ["ANTHROPIC_MODEL"])
-    agent = BenefitsAgent(model)
+    agent = BenefitsAgent(model, policy=load_policy())
     print("NY Benefits research prototype. /reset starts over; /quit exits.")
     print("Conversation is sent to Anthropic. Use fictional households while learning.")
     print("\n".join(LIMITATIONS))
@@ -52,7 +53,7 @@ def main():
             if text.lower() in ("/quit", "exit", "quit"):
                 break
             if text == "/reset":
-                agent = BenefitsAgent(model)
+                agent = BenefitsAgent(model, policy=load_policy())
                 print("Started a new conversation.")
             elif text:
                 try:

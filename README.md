@@ -2,29 +2,56 @@
 
 ## Start the web application
 
-The first browser version is **Neighbor**, a chat interface over the Python
-agent. It offers seven reviewed program summaries, official next-step links,
-confirmed household facts, a program directory, and optional 2025 screening.
+The browser version is **Neighbor**: you speak, it replies in text and shows
+cards for free and low-cost NYC programs, each with who it's for. It can
+optionally interview you and run the 2025 PolicyEngine calculator.
 
-From this project's folder, using Python 3.11 or newer:
+From this project's folder, using Python 3.12:
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-web.txt -r requirements.txt
+python -m pip install -r requirements-tested.txt
+python -m scripts.train_model --rounds 0     # build the question-order model (~1 min)
 python -m src.web
 ```
 
-Open **http://127.0.0.1:8000**. No Node installation is required for this route.
-Without model credentials, the app clearly labels itself **Guided demo**:
-sample households and keyword-based program discovery work without an LLM.
-The optional historical calculator uses the actual installed PolicyEngine.
+Open **http://127.0.0.1:8000** in Chrome, Edge or Safari and allow the
+microphone. No Node installation is required. Without model credentials the
+app labels itself **Guided demo**: a rule-based interviewer
+(`src/demo.py`) handles short answers without an LLM.
 
 For open-ended AI conversation, copy `.env.example` to `.env`, set
 `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` using your own Anthropic API account,
 then restart the server. Never put an API key in the browser or commit `.env`.
 A subscription to ChatGPT or Claude chat does not itself configure API access.
 The live adapter is implemented but has not been tested with a real credential.
+
+### Talk, read the reply
+
+You speak to Neighbor; it answers in text. Tap the bubble, describe your
+situation, then tap the bubble again to stop. Only then is what you said
+sent. The microphone never reopens on its own. The bubble reacts to your
+voice while listening and spins while thinking. Captions show what you said
+and Neighbor's reply.
+
+Neighbor first shows programs that may help, as cards. Each card says **who
+it's for** (the general requirements), what it costs and how to get it, so
+people can check for themselves without sharing personal details. Neighbor
+then offers to ask a few questions to estimate eligibility; that interview
+only happens if the person says yes.
+
+The catalog (`src/catalog.py`) has 54 free or low-cost NYC programs and
+services, from SNAP, Medicaid and Fair Fares to food pantries, library cards,
+Culture Pass, free tax prep, free legal help and older adult centers. Each
+entry was paraphrased from its official page on December 2, 2026. Exact
+income limits and application dates are left out because they change.
+
+Speech recognition is in `web/app.js` and uses the browser's Web Speech API. It works
+in Chrome, Edge and Safari but not Firefox. The microphone only works on
+`localhost` or HTTPS. Chrome sends the audio to Google's speech service to
+transcribe it; the server only receives the resulting text. Speech
+recognition can mishear numbers such as income or rent.
 
 Program discovery is separate from screening: a topic match says **Worth
 exploring**, never that someone qualifies. The historical calculator remains
@@ -77,8 +104,11 @@ not an official determination or verified current-year eligibility.
 
 ## Setup
 
-    pip install -r requirements.txt
-    python3 -m pytest tests/ -q          # 9 tests, ~40s
+Use Python 3.12 (the pinned versions in requirements-tested.txt need it):
+
+    python3.12 -m venv .venv && source .venv/bin/activate
+    pip install -r requirements-tested.txt
+    python -m pytest tests/ -q           # ~70 tests, ~1 min
 
 `policyengine-us` is pinned to **2.140.3**. Version 1.771.2 is broken — it
 imports `spm_calculator.forecast`, which does not exist in any published
@@ -90,15 +120,79 @@ Do not install it. Re-run the tests after any dependency change.
     src/schema.py      HouseholdProfile — the shared contract.   [done]
     src/engine.py      PolicyEngine wrapper, cached, preloaded.  [done]
     src/pums.py        ACS PUMS -> profiles.                     [YOURS]
-    src/stopping.py    Fixed questionnaire + policy interface. [baseline]
+    src/stopping.py    Fixed order + learned (model) question order.
+    src/questions.py   The interview as topics (groups of fields).
+    src/ml/            Eligibility model: features, simulator, labelling,
+                       training, self-evaluation.
+    scripts/train_model.py      Learn / self-test / active-learning loop.
+    data/ml/                    Labelled households (train + fixed exam).
+    reports/model_report.md     Latest training results.
     src/agent.py       Conversation loop and validated tools.   [implemented]
     src/catalog.py     Reviewed program summaries and retrieval.
-    src/demo.py        Explicitly scripted sample/demo model.
+    src/demo.py        Rule-based interviewer used without an API key.
     src/web.py         HTTP routes, isolated in-memory sessions.
     web/               Browser interface (HTML, CSS, JavaScript).
     scripts/make_synthetic.py   Fallback labeled data.           [done]
     tests/test_engine.py        Golden tests.                    [done]
     data/synthetic.csv          400 labeled households.          [done]
+
+## The eligibility model (machine learning)
+
+`src/ml/` trains a model that predicts, for each of the eight programs, the
+chance PolicyEngine would call a household likely eligible, **from partial
+answers**: what a conversation knows before it is finished. Unknown answers
+stay NaN; they are never treated as zero.
+
+It is used for two things:
+
+- **Choosing the next question.** For each topic not yet asked, the model
+  imagines plausible answers and measures how much its prediction would move.
+  The topic that could change the outcome most is asked next. Topics the
+  calculator ignores (rent, pregnancy, disability) sink to the end by
+  themselves.
+- **A running estimate.** The bot may say a program "looks promising so far".
+  It never says a program is unlikely, and the final answer always comes from
+  PolicyEngine on complete answers. The model cannot skip required questions.
+
+### How it learns and tests itself
+
+    python -m scripts.train_model              # 4 rounds; uses PolicyEngine (~20 min)
+    python -m scripts.train_model --rounds 0   # rebuild the model from saved labels (~1 min)
+
+1. **Teacher.** PolicyEngine labels fictional households (from
+   `src/ml/simulate.py` and the original `data/synthetic.csv`).
+2. **Learn.** Gradient-boosted trees with calibrated probabilities, trained on
+   each household plus random "mid-conversation" versions of it.
+3. **Test itself** on a fixed exam set it never trains on: accuracy, AUC,
+   calibration, and simulated interviews that stop when the model is
+   confident, counting topics asked and *missed benefits* (eligible programs
+   it would have called unlikely).
+4. **Keep or reject.** The new model replaces the saved one only if it beats
+   it on the exam.
+5. **Find its weak spots (active learning).** It imagines thousands of new
+   households, picks the ones it is least sure about, gets PolicyEngine to
+   label them, and goes back to step 2.
+
+Results go to `reports/model_report.md`. The labelled data (`data/ml/*.jsonl`)
+is committed; the model file is not (`*.joblib` is ignored), so after cloning
+run the `--rounds 0` command once. Without a model file the app uses the
+fixed question order. The households are invented, so the results show how
+well the model imitates the 2025 calculator, not real-world accuracy.
+
+## How the bot gathers information
+
+The bot keeps asking until every required answer is known, one question at a
+time, then runs the calculator without being asked. If an answer is vague it
+asks a follow-up: an amount with no period ("per month, or per year?"), an
+hourly wage ("how many hours a week?"), a list of ages that doesn't match the
+number of children. If someone declines a question, the bot skips it and says
+the calculator can't run without it. It never fills in a guess.
+
+Without an API key, `src/demo.py` does this with simple rules: it understands
+counts, ages, yes/no and money amounts in answer to the question it just
+asked, but not open-ended stories. With an API key, Claude does the same
+interview under the rules in `src/agent.py`. Both go through the same
+validated tools, and both follow the model's question order.
 
 ## Division of work
 

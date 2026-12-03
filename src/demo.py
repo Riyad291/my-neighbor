@@ -1,5 +1,20 @@
-"""Clearly labeled, deterministic demo; does not impersonate a live LLM."""
+"""Guided demo: a rule-based interviewer used when no API key is configured.
+
+It is not an LLM and does not pretend to be one. It asks one question at a
+time, in the order the stopping policy chooses (the trained model when one
+exists), and understands short answers to the question it just asked:
+counts, ages, yes/no and money amounts. When an answer is vague it asks a
+follow-up (for example "per month or per year?"). It keeps asking until no
+answer is missing, then runs the calculator and summarises the result.
+
+Like the live model, it only acts through the agent's tools, so every fact
+still passes the same validation in src/interview.py.
+"""
 import json
+import re
+
+from .catalog import search_programs
+from .questions import group_fields, missing_in, open_groups
 
 SCENARIOS = [
     {"id": "family", "title": "A parent making ends meet", "label": "Food & family",
@@ -33,32 +48,465 @@ def scenario_answers(scenario):
     return answers
 
 
+PROGRAM_NAMES = {"snap": "SNAP food benefits", "medicaid": "Medicaid", "eitc": "the Earned Income Tax Credit",
+                 "ctc": "the Child Tax Credit", "wic": "WIC", "tanf": "Cash Assistance",
+                 "free_school_meals": "free school meals", "aca_ptc": "help paying for health insurance"}
+CATALOG_QUERY = {"snap": "snap", "medicaid": "medical", "wic": "wic", "tanf": "cash"}
+
+
+# ---------------------------------------------------------------- understanding answers
+UNITS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve "
+                                    "thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+TENS = {w: 10 * (i + 2) for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split())}
+
+
+def words_to_digits(text: str) -> str:
+    """'two thousand five hundred' -> '2500', 'forty-two' -> '42'. Digits pass through."""
+    out, total, current, active, gap, last = [], 0, 0, False, "", ""
+    for token in re.findall(r"[a-z]+|[^a-z]+", text.lower()):
+        if token in UNITS or token in TENS:
+            current += UNITS.get(token, TENS.get(token, 0))
+            active, gap, last = True, "", token
+        elif active and token == "hundred":
+            current, gap, last = max(current, 1) * 100, "", token
+        elif active and token == "thousand":
+            total, current, gap, last = total + max(current, 1) * 1000, 0, "", token
+        elif active and (token.strip() in ("", "-") or (token == "and" and last in ("hundred", "thousand"))):
+            gap += token
+        else:
+            if active:
+                out.append(str(total + current) + gap)
+            total, current, active, gap = 0, 0, False, ""
+            out.append(token)
+    if active:
+        out.append(str(total + current) + gap)
+    return "".join(out)
+
+
+DECLINE = re.compile(r"not sure|don.?t know|no idea|rather not|prefer not|skip|pass\b|unsure")
+NO = re.compile(r"\b(no|nope|nah|not|don.?t|doesn.?t|isn.?t|aren.?t|none|nobody|neither|never)\b|no one")
+YES = re.compile(r"\b(yes|yeah|yep|yup|sure|correct|right|i do|we do|they do|(s)?he does|i am|we are|absolutely|definitely)\b")
+
+
+def parse_yes_no(text):
+    t = text.lower()
+    yes, no = YES.search(t), NO.search(t)
+    if yes and (not no or yes.start() < no.start()):
+        return True
+    if no:
+        return False
+    return None
+
+
+def numbers(text):
+    text = re.sub(r"\bno one\b", "nobody", text.lower())          # not the number one
+    return [float(n.replace(",", "")) for n in re.findall(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?", words_to_digits(text))]
+
+
+def parse_count(text, adults=False):
+    found = numbers(text)
+    t = text.lower()
+    if found:
+        return int(found[0]) if found[0] == int(found[0]) else None
+    if re.search(r"\b(no|none|zero|nobody|don.?t have|do not have)\b|no one", t):
+        return 0
+    if adults and re.search(r"\b(just|only) me\b|\bmyself\b|\balone\b", t) and " and " not in t:
+        return 1
+    return None
+
+
+def parse_money(text):
+    """-> (amount, times_per_year or None, hourly?) or None if no amount was heard."""
+    t = words_to_digits(text.lower())
+    match = re.search(r"(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*(k\b|thousand|grand)?", t)
+    if not match:
+        if re.search(r"\b(nothing|none|zero|no income|no money|not working|unemployed|retired|no job|no)\b|"
+                     r"don.?t (work|have a job|get any)|do not work", t):
+            return 0.0, None, False
+        return None
+    amount = float(match[1].replace(",", "") + (match[2] or ""))
+    if match[3]:
+        amount *= 1000
+    if re.search(r"\bhour|hourly", t):
+        return amount, None, True
+    period = None
+    if re.search(r"every (two|2) weeks|biweekly|bi-weekly|every other week", t):
+        period = 26
+    elif re.search(r"\bweek|weekly", t):
+        period = 52
+    elif re.search(r"\bmonth|monthly|\bmo\b", t):
+        period = 12
+    elif re.search(r"\byear|yearly|annual|annually", t):
+        period = 1
+    return amount, period, False
+
+
+def parse_period(text):
+    found = parse_money("1 " + text)
+    return found[1] if found else None
+
+
+# ---------------------------------------------------------------- talking about people
+ORDINAL = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"]
+
+
+def split(field):
+    group, index, leaf = field.split(".")
+    return group, int(index), leaf
+
+
+def who(field, answers):
+    """(subject, verb-do, verb-be, verb-have) for questions about one person."""
+    group, i, _ = split(field)
+    if group == "adults" and i == 0:
+        return "you", "do", "are", "have"
+    if group == "adults":
+        return f"the {ORDINAL[i]} adult", "does", "is", "has"
+    age = answers.get(f"children.{i}.age")
+    same_age = [j for j in range(answers.get("n_children", 0)) if answers.get(f"children.{j}.age") == age]
+    if age is not None and len(same_age) == 1:
+        return (f"your {age}-year-old", "does", "is", "has")
+    return f"your {ORDINAL[i]} child", "does", "is", "has"
+
+
+ANYONE = {   # topic -> (question when several people, question when living alone, leaf)
+    "self_employment": ("Does anyone in your home have self-employment or gig income, like freelancing or driving for an app?",
+                        "Do you have any self-employment or gig income, like freelancing or driving for an app?"),
+    "social_security": ("Does anyone in your home get Social Security?", "Do you get Social Security?"),
+    "child_income": ("Do any of the children have income of their own, like a job or Social Security?",
+                     "Does your child have income of their own, like a job or Social Security?"),
+    "disability": ("Does anyone in your home have a disability?", "Do you have a disability?"),
+    "pregnancy": ("Is anyone in your home pregnant?", "Are you pregnant?"),
+}
+INCOME_WORDS = {"employment_income": "earn from a job", "self_employment_income": "make from self-employment",
+                "social_security": "get from Social Security"}
+
+
+def money_question(field, answers):
+    subject, do, _, _ = who(field, answers)
+    leaf = split(field)[2]
+    return (f"How much {do} {subject} {INCOME_WORDS[leaf]}, before taxes? "
+            "You can say an amount per month or per year, or say none.")
+
+
+# ---------------------------------------------------------------- the interviewer
 class GuidedDemoModel:
+    def __init__(self):
+        self.answers, self.stopping = {}, {}
+        self.pending = None          # what the last question was about
+        self.locked = None           # topic being worked through after a "yes"
+        self.skipped = set()         # topics the person declined
+        self.mentioned = set()       # programs already called "promising"
+        self.started = False
+        self.turns = 0
+        self.prefix = ""
+        self.final = None            # screening result waiting to be announced
+        self.summarized = None       # answers at the last summary (re-screen if they change)
+
+    # ----- tool helpers
+    def _call(self, name, arguments, n):
+        return {"type": "tool_use", "id": f"{name}_{n}", "name": name, "input": arguments}
+
+    def _say(self, text):
+        return {"content": [{"type": "text", "text": text}]}
+
+    def _tools(self, *calls):
+        return {"content": list(calls)}
+
+    # ----- choosing and wording the next question
+    def _topic(self):
+        if self.locked and missing_in(self.locked, self.answers):
+            return self.locked
+        self.locked = None
+        preferred = self.stopping.get("next_topic")
+        topics = [t for t in open_groups(self.answers) if t not in self.skipped]
+        if preferred in topics:
+            return preferred
+        return topics[0] if topics else None
+
+    def _question(self):
+        """Set self.pending and return the question text, or None if nothing can be asked."""
+        topic = self._topic()
+        a = self.answers
+        if topic is None:
+            self.pending = None
+            return None
+        missing = missing_in(topic, a)
+        alone = a.get("n_adults") == 1 and a.get("n_children") == 0
+        if topic == "location":
+            self.pending = {"kind": "state", "topic": topic}
+            return "First, do you live in New York?"
+        if topic == "household":
+            if "n_adults" in missing:
+                self.pending = {"kind": "count", "topic": topic, "field": "n_adults"}
+                return "How many adults, aged 19 or older, live in your home, including you?"
+            self.pending = {"kind": "count", "topic": topic, "field": "n_children"}
+            return "And how many children under 19 live with you?"
+        if topic == "adult_ages":
+            field = missing[0]
+            subject, _, be, _ = who(field, a)
+            self.pending = {"kind": "age", "topic": topic, "field": field}
+            return f"How old {'are you' if subject == 'you' else be + ' ' + subject}?"
+        if topic == "child_ages":
+            self.pending = {"kind": "ages", "topic": topic, "fields": missing}
+            if len(missing) == 1 and a.get("n_children") == 1:
+                return "How old is your child?"
+            return "How old are the children? You can list their ages."
+        if topic == "married":
+            self.pending = {"kind": "married", "topic": topic}
+            if a.get("n_adults") == 1:
+                return "Do you have a husband or wife who lives with you?"
+            return "Are two of the adults in your home married to each other?"
+        if topic == "wages":
+            self.pending = {"kind": "money", "topic": topic, "field": missing[0]}
+            return money_question(missing[0], a)
+        if topic == "rent":
+            self.pending = {"kind": "rent", "topic": topic}
+            return "How much rent does your household pay each month? Say none if you don't pay rent."
+        # "Does anyone...?" topics: ask once for everyone, then person by person after a yes.
+        if self.locked != topic:
+            self.pending = {"kind": "anyone", "topic": topic}
+            several, single = ANYONE[topic]
+            if topic == "child_income":
+                return several if a.get("n_children", 0) > 1 else single
+            return single if alone else several
+        field = missing[0]
+        if field.endswith(("is_disabled", "is_pregnant")):
+            subject, _, be, have = who(field, a)
+            self.pending = {"kind": "flag", "topic": topic, "field": field}
+            if field.endswith("is_disabled"):
+                return f"{'Do you' if subject == 'you' else 'Does ' + subject} have a disability?"
+            return f"{'Are you' if subject == 'you' else be.capitalize() + ' ' + subject} pregnant?"
+        self.pending = {"kind": "money", "topic": topic, "field": field}
+        return money_question(field, a)
+
+    def _promising(self):
+        estimate = self.stopping.get("estimate") or {}
+        new = [p for p, value in estimate.items() if value >= 0.8 and p not in self.mentioned]
+        if not new or not any(k.endswith("employment_income") for k in self.answers):
+            return ""     # wait until some income is known: earlier guesses are noise
+        self.mentioned.update(new)
+        names = [PROGRAM_NAMES[p] for p in new]
+        listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+        return f"From what you've told me so far, {listed} {'looks' if len(names) == 1 else 'look'} promising. "
+
+    def _next(self, lead=""):
+        question = self._question()
+        if question is None:
+            if self.skipped:
+                return self._say(lead + "That's all I can ask for now. Without the answers you skipped I can't run "
+                                 "the calculator, but the programs on your screen are still worth exploring.")
+            return self._say(lead + "I have everything I need.")
+        return self._say(lead + self._promising() + question)
+
+    # ----- understanding the answer to the pending question
+    def _interpret(self, text):
+        """-> ("update", {...}) | ("say", text) | ("search", query)."""
+        p, a = self.pending, self.answers
+        kind = p["kind"]
+        if kind == "offer":
+            answer = parse_yes_no(text)
+            if answer is True:
+                return "start", None
+            if answer is False or DECLINE.search(text.lower()):
+                self.pending = None
+                return "say", ("No problem. Each card shows who the program is for. Tell me about anything else "
+                               "you need, like food, rent, health care, jobs, child care or free things to do.")
+            return "new_search", text[:1000]
+        if DECLINE.search(text.lower()) and kind != "period":
+            self.skipped.add(p["topic"])
+            self.locked = None
+            return "skip", None
+        if kind == "state":
+            answer = parse_yes_no(text)
+            if answer is None and re.search(r"new york|nyc|brooklyn|queens|bronx|manhattan|staten", text.lower()):
+                answer = True
+            if answer is True:
+                return "update", {"state": "NY"}
+            if answer is False:
+                self.skipped.add("location")
+                return "say", ("This prototype only covers New York, so I can't check eligibility for you. "
+                               "The program links on screen are New York City programs.")
+        elif kind == "count":
+            n = parse_count(text, adults=p["field"] == "n_adults")
+            if n is not None:
+                return "update", {p["field"]: n}
+        elif kind == "age":
+            found = numbers(text)
+            if found:
+                return "update", {p["field"]: int(found[0])}
+        elif kind == "ages":
+            found = [int(n) for n in numbers(text) if n <= 120]
+            if len(found) == len(p["fields"]):
+                return "update", dict(zip(p["fields"], found))
+            if found:
+                return "say", (f"I heard {len(found)} age{'s' if len(found) != 1 else ''}, but there "
+                               f"{'is' if len(p['fields']) == 1 else 'are'} {len(p['fields'])} "
+                               f"{'child' if len(p['fields']) == 1 else 'children'} to go. Could you say each child's age?")
+        elif kind == "married":
+            answer = parse_yes_no(text)
+            if answer is False:
+                return "update", {"is_married": False}
+            if answer is True and a.get("n_adults") == 1:
+                self.pending = {"kind": "count", "topic": "household", "field": "n_adults"}
+                return "say", ("Then there are at least two adults in your home. "
+                               "How many adults, aged 19 or older, live there, including you?")
+            if answer is True:
+                return "update", {"is_married": True}
+        elif kind == "anyone":
+            answer = parse_yes_no(text)
+            people = missing_in(p["topic"], a)
+            if answer is False:
+                return "update", {f: (False if f.endswith(("is_disabled", "is_pregnant")) else 0) for f in people}
+            if answer is True:
+                self.locked = p["topic"]
+                updates = {}
+                if p["topic"] == "pregnancy":   # nobody asks whether a toddler is pregnant
+                    updates = {f: False for f in people
+                               if f.startswith("children") and a.get(f.replace("is_pregnant", "age"), 99) < 10}
+                    people = [f for f in people if f not in updates]
+                if len(people) == 1 and people[0].endswith(("is_disabled", "is_pregnant")):
+                    updates[people[0]] = True
+                return ("update", updates) if updates else ("next", None)
+        elif kind == "flag":
+            answer = parse_yes_no(text)
+            if answer is not None:
+                return "update", {p["field"]: answer}
+        elif kind in ("money", "rent"):
+            found = parse_money(text)
+            if found is not None:
+                amount, per_year, hourly = found
+                if kind == "rent":
+                    monthly = amount / 12 if per_year == 1 else amount * (per_year or 12) / 12
+                    return "update", {"rent": round(monthly, 2)}
+                if amount == 0:
+                    return "update", {p["field"]: 0}
+                if hourly:
+                    self.pending = {"kind": "hours", "topic": p["topic"], "field": p["field"], "rate": amount}
+                    return "say", "About how many hours a week is that?"
+                if per_year:
+                    return "update", {p["field"]: round(amount * per_year, 2)}
+                self.pending = {"kind": "period", "topic": p["topic"], "field": p["field"], "amount": amount}
+                return "say", f"Is that ${amount:,.0f} per month, or per year?"
+        elif kind == "period":
+            per_year = parse_period(text)
+            if per_year:
+                return "update", {p["field"]: round(p["amount"] * per_year, 2)}
+            return "say", "Sorry, was that per month, or per year?"
+        elif kind == "hours":
+            found = numbers(text)
+            if found:
+                return "update", {p["field"]: round(p["rate"] * found[0] * 52, 2)}
+        # Not understood. If it names a need, show matching programs, then ask again.
+        if search_programs(text[:1000]):
+            return "search", text[:1000]
+        return "say", "Sorry, I didn't catch that. " + self._repeat()
+
+    def _repeat(self):
+        pending = self.pending
+        question = self._question()
+        if pending and pending["kind"] in ("period", "hours"):
+            self.pending = pending
+            return "Was that per month, or per year?" if pending["kind"] == "period" else "About how many hours a week?"
+        return question or ""
+
+    # ----- the Model interface used by BenefitsAgent
     def respond(self, messages, tools):
         latest = messages[-1]["content"]
+        n = len(messages)
         if isinstance(latest, list):
-            results = [json.loads(item["content"]) for item in latest]
-            if any(item.get("error") for item in results):
-                text = "The screening couldn't finish. Your program links are still available; no eligibility result was confirmed."
-            elif any("likely_eligible" in item for item in results):
-                text = "The 2025 model run is complete. The separate screening panel shows its historical results and limitations. Current eligibility still needs confirmation with the program."
-            elif any("status" in item for item in results):
-                text = "Some household details are still unknown, so the calculator has not run. Choose a fictional sample household to try a complete demo."
-            elif any("programs" in item and not item["programs"] for item in results):
-                text = "I couldn't match that description in this small catalog. Try a topic such as food, rent, health, subway fares or heating. This guided demo matches keywords; live Claude mode supports open-ended conversation."
-            else:
-                text = "I've found programs related to these needs. Each card explains the next step and links to an official source. These are programs to explore, not confirmed eligibility.\n\nThis guided demo can load the sample households and search topics such as food, rent, health, transit or heating. Live Claude mode supports open-ended follow-up questions."
-            return {"content": [{"type": "text", "text": text}]}
+            return self._after_tools([json.loads(item["content"]) for item in latest], n)
+
         scenario = next((item for item in SCENARIOS if item["text"] == latest), None)
         if scenario:
-            return {"content": [
-                {"type": "tool_use", "id": f"facts_{len(messages)}", "name": "update_household",
-                 "input": {"updates": scenario_answers(scenario)}},
-                {"type": "tool_use", "id": f"find_{len(messages)}", "name": "search_programs",
-                 "input": {"query": scenario["query"]}},
-            ]}
+            self.started = True
+            return self._tools(self._call("update_household", {"updates": scenario_answers(scenario)}, n),
+                               self._call("search_programs", {"query": scenario["query"]}, n))
         if latest == "Run the historical screening.":
-            return {"content": [{"type": "tool_use", "id": f"screen_{len(messages)}",
-                                 "name": "screen_benefits", "input": {}}]}
-        return {"content": [{"type": "tool_use", "id": f"find_{len(messages)}",
-                             "name": "search_programs", "input": {"query": latest[:1000]}}]}
+            return self._tools(self._call("screen_benefits", {}, n))
+        if self.pending is None:
+            # Not interviewing: find programs. Personal questions only if the person opts in.
+            self.started = True
+            return self._tools(self._call("search_programs", {"query": latest[:1000]}, n))
+        action, value = self._interpret(latest)
+        if action == "start":
+            self.pending, self.prefix = None, "Great. I'll ask one question at a time, and you can skip any of them. "
+            return self._tools(self._call("get_state", {}, n))
+        if action == "new_search":
+            self.pending = None
+            return self._tools(self._call("search_programs", {"query": value}, n))
+        if action == "update":
+            return self._tools(self._call("update_household", {"updates": value}, n))
+        if action == "search":
+            self.prefix = "I've added programs about that to your screen. "
+            return self._tools(self._call("search_programs", {"query": value}, n))
+        if action == "skip":
+            return self._next("That's okay, we can skip that. ")
+        if action == "next":
+            return self._next("Okay. ")
+        return self._say(value)
+
+    def _after_tools(self, results, n):
+        for item in results:
+            if "answers" in item and "missing" in item:
+                self.answers, self.stopping = item["answers"], item.get("stopping", {})
+        errors = [item["error"] for item in results if item.get("error")]
+        screen = next((item for item in results if "likely_eligible" in item), None)
+        search = next((item for item in results if "screened" in item), None)
+
+        if errors:
+            if any("screening" in e.lower() for e in errors):
+                return self._say("The calculator couldn't finish just now. Your program links are still on screen; "
+                                 "no eligibility result was confirmed.")
+            return self._say("Sorry, that didn't fit with what you told me earlier. " + self._repeat())
+        if screen:
+            self.final = screen
+            shown = {p["id"] for p in (search or {}).get("programs", [])}
+            query = " ".join(CATALOG_QUERY[p] for p in screen["likely_eligible"] if p in CATALOG_QUERY)
+            if query and not shown:
+                return self._tools(self._call("search_programs", {"query": query}, n))
+            return self._summary()
+        if self.final is not None and search:
+            return self._summary()
+        if any(item.get("status") == "needs_information" for item in results):
+            return self._next("A few answers are still missing. ")
+
+        state = next((item for item in results if "answers" in item and "missing" in item), None)
+        if state is not None and not state["missing"] and self.answers != self.summarized:
+            self.pending = None
+            return self._tools(self._call("screen_benefits", {}, n))
+        if self.summarized is not None and not open_groups(self.answers):
+            names = [p["name"] for p in (search or {}).get("programs", [])]
+            found = ("I've added " + ", ".join(names) + " to your screen. ") if names else \
+                "I couldn't match that to another program in this small catalog. "
+            return self._say(found + "Is there anything else I can help you find?")
+
+        lead, self.prefix = self.prefix, ""
+        if search and not lead and not self.pending:
+            names = [p["name"] for p in search["programs"]]
+            if not names:
+                return self._say("I couldn't match that to a program yet. Try asking about food, rent, health care, "
+                                 "bills, jobs, child care, transit or free things to do.")
+            listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+            self.pending = {"kind": "offer", "topic": None}
+            return self._say(f"I found {len(names)} program{'s' if len(names) != 1 else ''} that may help: {listed}. "
+                             "Each card shows who it's for, so you can check without sharing personal details. "
+                             "If you'd like, I can also ask a few quick questions to estimate what you may "
+                             "qualify for. Would you like that?")
+        elif not lead and self.pending:
+            self.turns += 1
+            lead = ("Got it. ", "Thanks. ", "Okay. ", "Thank you. ")[self.turns % 4]
+        return self._next(lead)
+
+    def _summary(self):
+        result, self.final = self.final, None
+        self.summarized, self.pending = dict(self.answers), None
+        likely = [PROGRAM_NAMES.get(p, p) for p in result.get("likely_eligible", [])]
+        if likely:
+            listed = likely[0] if len(likely) == 1 else ", ".join(likely[:-1]) + " and " + likely[-1]
+            text = (f"Thanks, that's everything I need. Using 2025 rules, you may qualify for {listed}. "
+                    "I couldn't confirm the others, so they may still be worth applying for.")
+        else:
+            text = ("Thanks, that's everything I need. The 2025 calculator couldn't confirm any programs, "
+                    "but that doesn't mean you don't qualify. It may still be worth applying.")
+        return self._say(text + " The official links are on your screen, and each agency makes the final decision.")

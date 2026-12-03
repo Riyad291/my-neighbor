@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 from .agent import BenefitsAgent, LIMITATIONS
 from .catalog import PROGRAMS, REVIEWED_ON, public_program
 from .demo import GuidedDemoModel, SCENARIOS
+from .stopping import load_policy
 
 ROOT = Path(__file__).resolve().parent.parent
 COOKIE = "navigator_session"
@@ -43,10 +44,12 @@ def create_app(agent_factory=None, mode=None):
     selected_mode = mode or ("live" if live else "demo")
     if agent_factory is None:
         def agent_factory():
+            # The trained question-order model if one exists, else the fixed order.
+            policy = load_policy()
             if selected_mode == "demo":
-                return BenefitsAgent(GuidedDemoModel())
+                return BenefitsAgent(GuidedDemoModel(), policy=policy)
             from .llm import ClaudeModel
-            return BenefitsAgent(ClaudeModel(os.environ["ANTHROPIC_MODEL"]))
+            return BenefitsAgent(ClaudeModel(os.environ["ANTHROPIC_MODEL"]), policy=policy)
     app = FastAPI(title="NYC Benefits Navigator", docs_url="/api/docs")
     sessions, guard = {}, threading.Lock()
     app.state.sessions = sessions
