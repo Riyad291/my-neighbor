@@ -14,6 +14,7 @@ import json
 import math
 from pathlib import Path
 import re
+import ssl
 import threading
 import time
 import urllib.parse
@@ -49,7 +50,13 @@ def _fetch_raw(timeout=12):
                                         "returnGeometry": "false", "resultOffset": offset,
                                         "resultRecordCount": 1000, "f": "json"})
         request = urllib.request.Request(f"{LAYER_URL}?{query}", headers={"User-Agent": "neighbor-benefits-prototype"})
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        context = None
+        try:
+            import certifi
+            context = ssl.create_default_context(cafile=certifi.where())
+        except ImportError:
+            pass
+        with urllib.request.urlopen(request, timeout=timeout, context=context) as response:
             page = json.load(response)
         if "error" in page:
             raise FoodSitesUnavailable(str(page["error"].get("message", "query failed")))

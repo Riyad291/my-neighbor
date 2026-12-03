@@ -38,6 +38,9 @@ Confirm counts before recording individual members. Do not infer marriage from
 two adults. A single adult can explicitly confirm not married. False, zero and
 no children must be confirmed, never filled as defaults. Do not request names,
 SSNs, addresses or documents. A refusal stays unknown; explain the limitation.
+Each program has "speed": "today" (same-day help: walk in, call, pick up) or
+"apply" (apply and wait). Mention same-day help first, especially when the need
+is urgent, then the programs that take longer.
 Each program found includes "who" (general requirements), "cost" and "how";
 the user sees them as cards. If the user needs food now or today, ask only for a
 ZIP code or borough (never a street address) and call find_food_nearby. Name the
@@ -124,6 +127,8 @@ class BenefitsAgent:
         self._verbatim = ""
         self.programs = {}
         self.places = None          # latest find_food_nearby result
+        self._shown_turn = None     # turn whose searches are on screen
+        self._food_turn = None      # turn that last looked up food sites
         self.trace = []
         self.screen_calls = 0
 
@@ -134,6 +139,11 @@ class BenefitsAgent:
             if set(arguments) != {"query"}:
                 raise ValueError("expected only query")
             matches = search_programs(arguments["query"])
+            if self._shown_turn != self.state.turn:
+                # A new request replaces the cards; searches within one reply add up.
+                self.programs, self._shown_turn = {}, self.state.turn
+                if self._food_turn != self.state.turn:
+                    self.places = None
             self.programs.update({item["id"]: item for item in matches})
             return {"programs": matches, "screened": False,
                     "note": "Matches are based on topics, not eligibility."}
@@ -142,6 +152,7 @@ class BenefitsAgent:
                 raise ValueError("give zip_code or borough")
             try:
                 self.places = find_food(arguments.get("zip_code"), arguments.get("borough"))
+                self._food_turn = self.state.turn
             except FoodSitesUnavailable:
                 return {"error": "The city's food site list couldn't be reached. Suggest calling 311 "
                                  "or the Food Help NYC map: https://finder.nyc.gov/foodhelp/"}

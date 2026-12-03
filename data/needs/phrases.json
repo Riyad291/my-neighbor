@@ -1,0 +1,463 @@
+{
+ "about": "Everyday ways people describe needs each program helps with. Written for this project; used to train the need-matching model alongside the catalog text.",
+ "phrases": {
+  "snap": [
+   "we can't afford groceries this month",
+   "I need food stamps",
+   "money for food every month",
+   "my EBT card ran out",
+   "I want to apply for SNAP benefits",
+   "I'm a senior on Social Security and can't afford food",
+   "I skip meals because my money runs out",
+   "food money for a retired person on a fixed income"
+  ],
+  "community_food_connection": [
+   "where is a food pantry near me",
+   "I need a soup kitchen",
+   "free food today",
+   "we have nothing to eat at home"
+  ],
+  "wic": [
+   "I'm pregnant and need help with food",
+   "I need baby formula",
+   "help with food for my toddler",
+   "breastfeeding support and food for my baby"
+  ],
+  "summer_ebt": [
+   "my kids need food in the summer when school is out",
+   "summer grocery money for my children"
+  ],
+  "school_meals": [
+   "can my kids eat free breakfast and lunch at school",
+   "school lunch for my children"
+  ],
+  "csfp": [
+   "monthly food box for seniors",
+   "I'm over 60 and need groceries",
+   "senior food package"
+  ],
+  "home_delivered_meals": [
+   "my elderly father can't cook anymore",
+   "meals delivered to a homebound senior",
+   "my grandmother can't leave the house to get food"
+  ],
+  "city_harvest": [
+   "fresh fruits and vegetables for free",
+   "free produce market near me",
+   "a community fridge"
+  ],
+  "food_bank_nyc": [
+   "find free groceries near me",
+   "pantry or hot meal tonight",
+   "help signing up for food stamps"
+  ],
+  "met_council": [
+   "kosher food pantry",
+   "halal food pantry",
+   "I keep kosher and need groceries"
+  ],
+  "citymeals": [
+   "my mother is homebound and can't cook",
+   "meals for an older person who lives alone",
+   "my elderly aunt can't shop for food"
+  ],
+  "glwd": [
+   "I have cancer and can't cook",
+   "meals for someone sick with HIV",
+   "medically tailored meals",
+   "too weak from treatment to make food",
+   "going through chemotherapy and need meals"
+  ],
+  "cash_assistance": [
+   "I have no income at all",
+   "I need money for basic needs",
+   "welfare cash help",
+   "I can't pay for anything right now",
+   "help paying rent and bills",
+   "I can't cover rent and food"
+  ],
+  "one_shot_deal": [
+   "I owe back rent and need emergency money",
+   "one time payment for an emergency bill",
+   "help with arrears so I don't get evicted",
+   "my utilities are about to be shut off",
+   "I can't pay my rent this month",
+   "help paying rent I'm behind",
+   "emergency rent money"
+  ],
+  "heap": [
+   "help paying my heating bill",
+   "my gas and electric bill is too high",
+   "Con Ed is shutting off my power",
+   "utility bill help in winter",
+   "my boiler broke"
+  ],
+  "cooling_assistance": [
+   "I need an air conditioner",
+   "my apartment is too hot in summer",
+   "free AC unit for health reasons"
+  ],
+  "free_tax_prep": [
+   "someone to do my taxes for free",
+   "file my tax return without paying a preparer"
+  ],
+  "financial_empowerment": [
+   "I'm in debt and need advice",
+   "collectors keep calling me",
+   "help with my credit score and budget",
+   "free financial counseling"
+  ],
+  "housing_connect": [
+   "affordable housing lottery",
+   "I need a cheaper apartment",
+   "apply for an affordable apartment"
+  ],
+  "right_to_counsel": [
+   "I need a lawyer for housing court",
+   "my landlord is taking me to court",
+   "free lawyer for eviction"
+  ],
+  "rent_freeze": [
+   "my rent keeps going up and I'm a senior",
+   "freeze my rent because I'm disabled",
+   "rent increase on a fixed income"
+  ],
+  "homeless_services": [
+   "I have nowhere to sleep tonight",
+   "I need a shelter",
+   "I'm living on the street",
+   "my family is homeless"
+  ],
+  "mitchell_lama": [
+   "moderate income apartment",
+   "co-op for middle income families"
+  ],
+  "homefirst": [
+   "help with a down payment to buy a home",
+   "first time homebuyer assistance"
+  ],
+  "cnycn": [
+   "my house is in foreclosure",
+   "I can't pay my mortgage",
+   "help for homeowners",
+   "home repair help for homeowners"
+  ],
+  "housing_court_answers": [
+   "I got court papers from my landlord",
+   "what do I do about housing court",
+   "my landlord won't make repairs",
+   "tenant rights questions"
+  ],
+  "legal_aid": [
+   "I need a free lawyer",
+   "my benefits were cut and I want to appeal",
+   "legal help I can't afford",
+   "family court lawyer"
+  ],
+  "coalition_homeless": [
+   "I'm about to become homeless",
+   "crisis help for homeless people",
+   "hot meal for someone living on the street"
+  ],
+  "medicaid": [
+   "I need health insurance",
+   "free health coverage",
+   "help paying for doctors and medicine",
+   "home care through Medicaid"
+  ],
+  "essential_plan": [
+   "cheap health insurance for adults",
+   "low cost health plan"
+  ],
+  "child_health_plus": [
+   "health insurance for my kids",
+   "my children need a doctor and insurance"
+  ],
+  "nyc_care": [
+   "I'm undocumented and need a doctor",
+   "health care without insurance",
+   "can't get insurance because of immigration status"
+  ],
+  "nyc_988": [
+   "I feel suicidal",
+   "I'm in a mental health crisis",
+   "I need someone to talk to right now",
+   "I've been really depressed"
+  ],
+  "teenspace": [
+   "therapy for teenagers",
+   "my teen is anxious and depressed",
+   "free counseling for a 15 year old"
+  ],
+  "condoms": [
+   "free condoms"
+  ],
+  "hasa": [
+   "I'm living with HIV and need help",
+   "services for people with AIDS"
+  ],
+  "medicare_equipment": [
+   "Medicare paying for a wheelchair",
+   "power scooter for a senior",
+   "medical equipment for someone with Medicare"
+  ],
+  "traid": [
+   "borrow assistive equipment",
+   "devices for a person with a disability",
+   "hearing or vision equipment to try at home"
+  ],
+  "ny_connects": [
+   "long term care for my parents",
+   "who can help me care for my mother at home",
+   "caregiver support",
+   "my dad needs help at home and I don't know where to start"
+  ],
+  "fair_fares": [
+   "half price MetroCard",
+   "the subway is too expensive for me",
+   "discount on transit fares for low income"
+  ],
+  "mta_reduced_fare": [
+   "senior discount on the subway",
+   "reduced fare for older riders",
+   "half fare for disabled riders"
+  ],
+  "access_a_ride": [
+   "I can't use the subway because of my disability",
+   "ride to my doctor in a wheelchair",
+   "paratransit door to door"
+  ],
+  "si_ferry": [
+   "free ferry to manhattan",
+   "free boat ride with a view"
+  ],
+  "three_k": [
+   "free preschool for my three year old",
+   "3K for my child"
+  ],
+  "pre_k": [
+   "free pre-kindergarten for my four year old",
+   "pre-K seat for my child"
+  ],
+  "head_start": [
+   "early childhood program for low income families",
+   "free preschool and family support"
+  ],
+  "child_care_vouchers": [
+   "help paying for daycare",
+   "child care so I can work",
+   "babysitter costs too much"
+  ],
+  "infant_toddler": [
+   "daycare for my baby",
+   "care for my infant while I work"
+  ],
+  "lyfe": [
+   "child care so I can finish high school",
+   "teen parent needs daycare to stay in school"
+  ],
+  "child_care_connect": [
+   "find a daycare near me",
+   "search for child care programs"
+  ],
+  "we_speak_nyc": [
+   "free English classes",
+   "I want to learn English"
+  ],
+  "syep": [
+   "summer job for teenagers",
+   "my son needs a summer job"
+  ],
+  "workforce1": [
+   "help finding a job",
+   "job training and career help",
+   "I need work"
+  ],
+  "text2work": [
+   "job leads sent to my phone",
+   "quick job opportunities"
+  ],
+  "older_adult_employment": [
+   "jobs for seniors",
+   "part time work for people over 55"
+  ],
+  "paid_family_leave": [
+   "time off with pay after having a baby",
+   "paid leave to care for a sick family member",
+   "bond with my new baby and still get paid"
+  ],
+  "paid_prenatal_leave": [
+   "paid time off for prenatal appointments",
+   "pregnant and need paid leave for doctor visits"
+  ],
+  "idnyc": [
+   "I need a photo ID",
+   "city identification card",
+   "ID without a passport or license"
+  ],
+  "immigration_legal": [
+   "help with immigration papers",
+   "free immigration lawyer",
+   "green card or asylum help"
+  ],
+  "family_justice_centers": [
+   "domestic violence help in person",
+   "my partner abuses me and I need legal help",
+   "safety planning and counseling"
+  ],
+  "child_support": [
+   "the father doesn't pay child support",
+   "get child support for my kids"
+  ],
+  "older_adult_centers": [
+   "senior center near me",
+   "activities and lunch for seniors",
+   "exercise and classes for older adults",
+   "my grandfather is lonely and needs company"
+  ],
+  "safe_horizon": [
+   "domestic violence hotline",
+   "I'm not safe at home",
+   "I was assaulted",
+   "my husband is abusive"
+  ],
+  "liveon_benefits": [
+   "help my elderly mother apply for benefits",
+   "a senior needs help with paperwork for SNAP or HEAP",
+   "renew benefits for an older adult"
+  ],
+  "brooklyn_library": [
+   "free library card",
+   "borrow books for free"
+  ],
+  "culture_pass": [
+   "free museum tickets",
+   "free things to do with kids",
+   "visit museums for free with a library card"
+  ],
+  "summerstage": [
+   "free concerts in the park",
+   "free music outdoors this summer"
+  ],
+  "city_adult_protective_services": [
+   "someone is stealing from an elderly person",
+   "an older adult is being neglected",
+   "my neighbor is old and can't take care of herself",
+   "elder abuse"
+  ],
+  "city_affordable_broadband_act": [
+   "cheap internet plan",
+   "I can't afford wifi"
+  ],
+  "city_big_apple_connect": [
+   "free internet in NYCHA"
+  ],
+  "city_child_and_dependent_care_tax_credit": [
+   "tax credit for daycare costs",
+   "money back for child care on my taxes"
+  ],
+  "city_child_tax_credit_ctc": [
+   "tax credit for my kids",
+   "child tax credit refund"
+  ],
+  "city_comprehensive_after_school_system_of_nyc": [
+   "free after school program",
+   "my kids need somewhere to go after school"
+  ],
+  "city_disabled_homeowners_exemption_dhe": [
+   "property tax break for a disabled homeowner"
+  ],
+  "city_earned_income_tax_credit_eitc": [
+   "tax refund for low wage workers",
+   "I work but don't make much, can I get money back on taxes"
+  ],
+  "city_family_homelessness_and_eviction_prevention_supplement_fheps": [
+   "rent voucher to avoid eviction",
+   "rent help for families leaving shelter"
+  ],
+  "city_family_planning_benefit_program_fpbp": [
+   "free birth control",
+   "family planning without insurance"
+  ],
+  "city_family_type_homes_for_adults_ftha": [
+   "a place for an adult who can't live alone",
+   "supervised home for an adult with a disability"
+  ],
+  "city_home_care_services_program": [
+   "home attendant for my mother",
+   "home health aide",
+   "help bathing and dressing an elderly parent"
+  ],
+  "city_homebase": [
+   "I'm at risk of losing my apartment",
+   "help to avoid going to shelter",
+   "behind on rent and might be evicted",
+   "I can't pay rent and might lose my apartment"
+  ],
+  "city_learn_and_earn": [
+   "paid program for high school students"
+  ],
+  "city_lifeline": [
+   "discount on my phone bill",
+   "free or cheap cell phone service"
+  ],
+  "city_national_flood_insurance_program": [
+   "flood insurance for my house"
+  ],
+  "city_nyc_ferry_discount_program": [
+   "cheaper NYC Ferry tickets for seniors"
+  ],
+  "city_nyc_nurse_family_partnership_nfp": [
+   "nurse visits during my first pregnancy",
+   "first time mom needs support"
+  ],
+  "city_nycha_resident_economic_empowerment_and_sustainability": [
+   "jobs and training for NYCHA residents"
+  ],
+  "city_nys_unemployment_insurance": [
+   "I got laid off",
+   "unemployment benefits",
+   "I lost my job last week"
+  ],
+  "city_public_housing": [
+   "apply for NYCHA public housing"
+  ],
+  "city_qualified_health_plans": [
+   "buy health insurance on the marketplace"
+  ],
+  "city_runaway_and_homeless_youth_drop_in_centers": [
+   "I'm a teenager and I ran away",
+   "young person with nowhere to stay",
+   "kicked out of my house at 18"
+  ],
+  "city_school_age_and_early_childhood_face_centers": [
+   "help with my child's school",
+   "parent questions about NYC schools"
+  ],
+  "city_school_tax_relief_program_star": [
+   "school tax relief for homeowners",
+   "property tax credit on my house"
+  ],
+  "city_section_8": [
+   "housing voucher to help pay rent",
+   "section 8 voucher"
+  ],
+  "city_senior_citizen_homeowners_exemption_sche": [
+   "property tax break for seniors who own a home",
+   "my retired parents can't afford property taxes"
+  ],
+  "city_summer_meals": [
+   "free lunch for kids in the summer",
+   "where can my children eat for free this summer"
+  ],
+  "city_supportive_housing_for_veterans": [
+   "homeless veteran needs housing"
+  ],
+  "city_train_and_earn": [
+   "paid job training for young adults"
+  ],
+  "city_veterans_exemption": [
+   "property tax break for veterans"
+  ]
+ }
+}

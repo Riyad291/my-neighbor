@@ -1,0 +1,73 @@
+[
+ {
+  "round": 0,
+  "name": "Keyword search",
+  "learning": {
+   "stories": 40,
+   "hit_at_3": 0.9,
+   "recall_at_5": 0.643,
+   "mrr": 0.872,
+   "urgent_same_day_at_3": 1.0
+  },
+  "exam": {
+   "stories": 40,
+   "hit_at_3": 0.875,
+   "recall_at_5": 0.67,
+   "mrr": 0.826,
+   "urgent_same_day_at_3": 0.8
+  },
+  "recipe": null,
+  "objective": 0.8301,
+  "kept": true
+ },
+ {
+  "round": 1,
+  "name": "Model, catalog words",
+  "learning": {
+   "stories": 40,
+   "hit_at_3": 0.925,
+   "recall_at_5": 0.695,
+   "mrr": 0.908,
+   "urgent_same_day_at_3": 1.0
+  },
+  "exam": {
+   "stories": 40,
+   "hit_at_3": 0.95,
+   "recall_at_5": 0.685,
+   "mrr": 0.858,
+   "urgent_same_day_at_3": 0.8
+  },
+  "recipe": {
+   "stories": false,
+   "weight": 0.2,
+   "urgent_bonus": 0.25
+  },
+  "objective": 0.8618,
+  "kept": true
+ },
+ {
+  "round": 2,
+  "name": "Model + learned from stories",
+  "learning": {
+   "stories": 40,
+   "hit_at_3": 0.95,
+   "recall_at_5": 0.581,
+   "mrr": 0.913,
+   "urgent_same_day_at_3": 0.857
+  },
+  "exam": {
+   "stories": 40,
+   "hit_at_3": 0.975,
+   "recall_at_5": 0.638,
+   "mrr": 0.927,
+   "urgent_same_day_at_3": 0.8
+  },
+  "recipe": {
+   "stories": true,
+   "weight": 0.8,
+   "urgent_bonus": 0.25
+  },
+  "objective": 0.8263,
+  "kept": false
+ }
+]

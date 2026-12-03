@@ -52,7 +52,11 @@ function programCard(program) {
   const card = node("article", "program-card");
   const top = node("div", "program-top");
   top.append(node("span", "program-category", program.category), node("span", "program-cost", program.cost));
-  card.append(top, node("h3", "", program.name), node("p", "", program.description));
+  const tags = node("div", "program-tags");
+  const today = program.speed === "today";
+  tags.append(node("span", "program-speed" + (today ? " today" : ""), today ? "Same-day help" : "Apply, then wait"));
+  if (program.provider === "Nonprofit") tags.append(node("span", "program-speed", "Nonprofit"));
+  card.append(top, tags, node("h3", "", program.name), node("p", "", program.description));
   const who = node("div", "program-who");
   who.append(node("strong", "", "Who it’s for"), node("p", "", program.who));
   const how = node("div", "program-who");

@@ -1,0 +1,23 @@
+{
+ "about": "Published reporting that documents the kinds of hardship in stories.jsonl. Each story is a composite written for this project (fictional people, no real posts copied); its 'source' key points here.",
+ "sources": {
+  "older_finances": "https://www.nyc.gov/assets/dfta/downloads/pdf/reports/what-the-data-demands-findings-from-older-new-yorkers-financial-security.pdf",
+  "older_rent": "https://comptroller.nyc.gov/reports/aging-with-dignity-a-blueprint-for-serving-nycs-growing-senior-population",
+  "older_food": "https://www.amny.com/opinion/older-new-yorkers-shouldnt-worry-next-meal",
+  "older_eviction": "https://citylimits.org/many-nyc-seniors-sill-face-the-threat-of-evictions/",
+  "older_no_retirement": "https://gothamist.com/news/new-yorkers-are-aging-but-nearly-6-in-10-dont-have-any-retirement-income",
+  "home_care_waitlist": "https://www.osc.ny.gov/press/releases/2026/03/dinapoli-nyc-department-aging-faces-challenges-meeting-growing-home-care-needs",
+  "medicaid_home_care": "https://legalaidnyc.org/get-help/government-benefits/what-you-need-to-know-about-medicaid-home-care/",
+  "snap_delays": "https://citylimits.org/over-half-of-nycs-food-stamp-applicants-left-waiting-as-staffing-shortage-deepens/",
+  "snap_hra_2026": "https://www.nyc.gov/assets/hra/downloads/pdf/news/testimonies/2026/DSS-HRA-Testimony-Food-Insecurity-in-NYC-Hearing-4-13-26.pdf",
+  "working_pantries": "https://www.cbsnews.com/newyork/news/more-nyc-full-time-workers-seek-help-from-food-pantries",
+  "summer_pantries": "https://gothamist.com/news/food-pantries-see-long-summer-lines-as-new-yorkers-lose-snap-benefits-in-trump-overhaul",
+  "family_food_costs": "https://www.cbsnews.com/newyork/news/nyc-poverty-tracker-food-costs-report",
+  "poverty_2025": "https://www.cbsnews.com/newyork/news/2025-poverty-in-nyc-report",
+  "poverty_tracker": "https://povertycenter.columbia.edu/poverty-in-new-york-city",
+  "utility_bills": "https://www.brownstoner.com/brooklyn-life/nyc-utility-bills-affordability-mamdani/",
+  "utility_help": "https://www.nyc.gov/assets/hpd/downloads/pdf/Utility-Assistance-Programs-1.pdf",
+  "tenant_hearings": "https://www.nyc.gov/assets/tenantprotection/downloads/pdf/rental-ripoffs-hearing-report-072026.pdf",
+  "benefit_delays_lawsuit": "https://legalaidnyc.org/court-case/forest-v-city-of-new-york/"
+ }
+}

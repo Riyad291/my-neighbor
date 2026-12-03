@@ -13,6 +13,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-tested.txt
 python -m scripts.train_model --rounds 0     # build the question-order model (~1 min)
+python -m scripts.train_needs                # build the need-matching model (~1 min)
 python -m src.web
 ```
 
@@ -41,11 +42,49 @@ people can check for themselves without sharing personal details. Neighbor
 then offers to ask a few questions to estimate eligibility; that interview
 only happens if the person says yes.
 
-The catalog (`src/catalog.py`) has 54 free or low-cost NYC programs and
-services, from SNAP, Medicaid and Fair Fares to food pantries, library cards,
-Culture Pass, free tax prep, free legal help and older adult centers. Each
-entry was paraphrased from its official page on December 2, 2026. Exact
-income limits and application dates are left out because they change.
+The catalog has 98 free or low-cost programs and services in three parts:
+
+- **57 hand-written government programs** (`src/catalog.py`), paraphrased from official
+  pages on December 2, 2026: SNAP, Medicaid, Fair Fares, Access-A-Ride, food
+  pantries, library cards, Culture Pass, free tax prep, legal help, older adult
+  centers and more. Exact income limits and dates are left out because they change.
+- **10 nonprofits** (also in `src/catalog.py`), from their own sites: City Harvest, Food Bank For NYC,
+  Met Council, Citymeals on Wheels, God's Love We Deliver, Legal Aid Society,
+  Housing Court Answers, Coalition for the Homeless, Safe Horizon and LiveOn NY.
+- **31 more city programs imported** from the city's official dataset
+  (`data/city_programs.json`, built by `python -m scripts.import_city_programs`
+  from NYC Open Data's Benefits and Programs dataset; only programs with a live
+  ACCESS NYC page are kept): EITC, Child Tax Credit, Unemployment Insurance,
+  Section 8, NYCHA, Homebase, FHEPS, senior and disabled homeowner tax breaks,
+  STAR, Adult Protective Services, the Home Care Services Program, Lifeline and more.
+
+Every program is marked **Same-day help** (walk in, call, pick up: pantries,
+shelters, hotlines) or **Apply, then wait** (SNAP, Section 8, tax credits). Cards
+show it, and Neighbor names same-day help first. For example, food tonight
+comes from a pantry while a SNAP application is processed.
+
+### Matching real-life problems to programs (machine learning)
+
+`src/ml/needs.py` is a second model: it reads what someone says ("my
+grandfather can't walk anymore") and ranks the programs that help. It blends a
+TF-IDF + logistic regression model with weighted keywords, and when the need is
+urgent ("tonight", "nothing to eat") same-day help moves up.
+
+It learns from the catalog (names, descriptions, the city's full official
+text and everyday phrases in `data/needs/phrases.json`) and is tested on **80
+real-life stories** (`data/needs/stories.jsonl`). These are composites of
+hardships that published reporting documents among working-class and
+low-income New Yorkers and retired older adults (sources in
+`data/needs/sources.json`: Robin Hood/Columbia Poverty Tracker, City Limits,
+Gothamist, CBS New York, NYC Aging, the Comptroller, HRA and Legal Aid).
+They're written for this project. No posts from Reddit or elsewhere were copied:
+Reddit's data terms don't allow training models on its posts without
+permission, and those posts are real people's private hardships.
+
+`python -m scripts.train_needs` trains in rounds. Half the stories are for
+learning; the other half are an exam that no round trains on. A round is kept
+only if it does better on the learning stories. Results are in
+`reports/needs_report.md`. To teach it more, add stories and run it again.
 
 ### Food today: pantries and soup kitchens near you
 
@@ -145,7 +184,13 @@ Do not install it. Re-run the tests after any dependency change.
     data/ml/                    Labelled households (train + fixed exam).
     reports/model_report.md     Latest training results.
     src/agent.py       Conversation loop and validated tools.   [implemented]
-    src/catalog.py     Reviewed program summaries and retrieval.
+    src/catalog.py     Program catalog, search (model + keywords).
+    src/ml/needs.py    Need-matching model: words -> programs.
+    scripts/import_city_programs.py   Pull the city's official program dataset.
+    scripts/train_needs.py      Train / self-test the need-matching model.
+    data/city_programs.json     Imported city programs.
+    data/needs/                 Real-life stories, everyday phrases, sources.
+    reports/needs_report.md     Need-matching results.
     src/pantries.py    Food pantries / soup kitchens near a ZIP (live city list).
     src/demo.py        Rule-based interviewer used without an API key.
     src/web.py         HTTP routes, isolated in-memory sessions.

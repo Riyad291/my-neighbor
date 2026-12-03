@@ -96,7 +96,12 @@ def test_search_is_topic_discovery_without_claimed_eligibility():
     assert "heap" in [p["id"] for p in matches]
     official = ("https://access.nyc.gov/", "https://www.nyc.gov/", "https://nyc988.cityofnewyork.us/",
                 "https://www.schools.nyc.gov/", "https://www.bklynlibrary.org/", "https://www.culturepass.nyc/",
-                "https://cityparksfoundation.org/")
+                "https://cityparksfoundation.org/",
+                # nonprofits' and federal/state agencies' own sites
+                "https://housingcourtanswers.org/", "https://legalaidnyc.org/", "https://www.coalitionforthehomeless.org/",
+                "https://www.cityharvest.org/", "https://www.foodbanknyc.org/", "https://www.metcouncil.org/",
+                "https://www.citymeals.org/", "https://www.glwd.org/", "https://www.safehorizon.org/",
+                "https://www.liveon-ny.org/", "https://www.medicare.gov/", "https://www.justicecenter.ny.gov/")
     assert all(p["source_url"].startswith(official) for p in matches)
     assert search_programs("quantum mechanics") == []
 

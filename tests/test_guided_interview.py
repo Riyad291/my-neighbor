@@ -6,6 +6,7 @@ import random
 import pytest
 
 from src.agent import BenefitsAgent
+from src.catalog import search_programs
 from src.demo import GuidedDemoModel, parse_count, parse_money, parse_yes_no, words_to_digits
 from src.interview import InterviewState
 from src.ml.features import FEATURES, featurize, reveal
@@ -55,7 +56,8 @@ def test_yes_no_and_words():
 def test_asks_until_complete_then_screens_once():
     bot = agent()
     first = bot.reply("help with rent")
-    assert "Cash Assistance" in first and "who it's for" in first and first.endswith("?")
+    assert "Cash Assistance" in [p["name"] for p in bot.snapshot()["programs"]]
+    assert "who it's for" in first and first.endswith("?")
     assert bot.state.answers == {}                    # nothing personal asked yet
     assert "New York" in bot.reply("yes")             # opted in: the interview starts
     reply = talk(bot, "yes", "1", "0", "34", "no", "$1,500 a month", "no", "no", "no", "no")
@@ -182,3 +184,30 @@ def test_every_card_lists_who_it_is_for():
     for program in PROGRAMS:
         assert program["who"] and program["cost"] and program["how"]
         assert program["source_url"].startswith("https://")
+
+
+# ---------- new requests refresh the screen
+def test_a_new_request_replaces_the_cards():
+    bot = agent()
+    bot.reply("help paying rent")
+    assert "rent_freeze" in [p["id"] for p in bot.snapshot()["programs"]]
+    bot.reply("free museum")
+    assert [p["id"] for p in bot.snapshot()["programs"]] == ["culture_pass"]
+
+
+def test_changing_the_subject_mid_interview_switches_topic_and_keeps_answers():
+    bot = agent()
+    talk(bot, "help paying rent", "yes", "yes")                 # interview started, one answer given
+    reply = bot.reply("my grandfather needs a wheelchair, he has trouble walking")
+    ids = [p["id"] for p in bot.snapshot()["programs"]]
+    assert ids[0] in ("medicare_equipment", "access_a_ride") and "rent_freeze" not in ids
+    assert reply.endswith("Would you like that?")
+    assert bot.state.answers == {"state": "NY"}
+
+
+def test_specific_words_outrank_broad_ones():
+    ids = [p["id"] for p in search_programs(
+        "my grandfather needs a wheelchair he recently was has been disabled and is having struggles "
+        "walking without some sort of mobility")]
+    assert set(ids[:3]) == {"medicare_equipment", "access_a_ride", "traid"}
+    assert "rent_freeze" not in ids and "mta_reduced_fare" not in ids

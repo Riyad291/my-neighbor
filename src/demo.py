@@ -196,6 +196,23 @@ def money_question(field, answers):
 
 
 # ---------------------------------------------------------------- the interviewer
+def _join(names):
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def spoken_list(programs, most=3):
+    """Same-day help first, then programs you apply for; at most `most` names each."""
+    today = [p["name"] for p in programs if p.get("speed") == "today"]
+    later = [p["name"] for p in programs if p.get("speed") != "today"]
+    if not today or not later:
+        names = today or later
+        more = len(names) - most
+        return _join(names[:most]) + (f", plus {more} more on your screen" if more > 0 else "")
+    text = f"Help you can get today: {_join(today[:most])}. Programs you apply for, which take longer: {_join(later[:most])}"
+    more = len(programs) - min(len(today), most) - min(len(later), most)
+    return text + (f", plus {more} more on your screen" if more > 0 else "")
+
+
 class GuidedDemoModel:
     def __init__(self):
         self.answers, self.stopping = {}, {}
@@ -439,9 +456,10 @@ class GuidedDemoModel:
             found = numbers(text)
             if found:
                 return "update", {p["field"]: round(p["rate"] * found[0] * 52, 2)}
-        # Not understood. If it names a need, show matching programs, then ask again.
+        # Not an answer. If it names a different need, switch to it; answers so far are kept.
         if search_programs(text[:1000]):
-            return "search", text[:1000]
+            self.locked = None
+            return "new_search", text[:1000]
         return "say", "Sorry, I didn't catch that. " + self._repeat()
 
     def _repeat(self):
@@ -544,14 +562,15 @@ class GuidedDemoModel:
             if not names:
                 return self._say("I couldn't match that to a program yet. Try asking about food, rent, health care, "
                                  "bills, jobs, child care, transit or free things to do.")
-            listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+            listed = spoken_list(search["programs"])
+            found = f"I found {len(names)} program{'s' if len(names) != 1 else ''} that may help"
+            found += (". " if listed.startswith("Help you can get today") else ": ") + listed
             if FOOD.search(self.last_query) and not self.food_shown:
                 self.pending = {"kind": "food_offer", "topic": None}
-                return self._say(f"I found {len(names)} program{'s' if len(names) != 1 else ''} that may help: "
-                                 f"{listed}. If you need food today, tell me your ZIP code or borough and I'll "
+                return self._say(f"{found}. If you need food today, tell me your ZIP code or borough and I'll "
                                  "find food pantries and soup kitchens near you.")
             self.pending = {"kind": "offer", "topic": None}
-            return self._say(f"I found {len(names)} program{'s' if len(names) != 1 else ''} that may help: {listed}. "
+            return self._say(f"{found}. "
                              "Each card shows who it's for, so you can check without sharing personal details. "
                              "If you'd like, I can also ask a few quick questions to estimate what you may "
                              "qualify for. Would you like that?")

@@ -8,6 +8,7 @@ because they change; "income limits apply" points people to the official page.
 
 To add a program: add an entry with an official source_url, then run the tests.
 """
+import math
 import re
 
 REVIEWED_ON = "2026-12-02"
@@ -15,12 +16,21 @@ A = "https://access.nyc.gov/programs/"
 NYC = "https://www.nyc.gov/site/"
 
 
-def P(id, name, category, description, who, cost, how, source_url, keywords):
+# "today": help you can get the same day (walk in, call, pick up).
+# "apply": you apply and wait for a decision or a start date.
+SAME_DAY = {"community_food_connection", "homeless_services", "nyc_988", "condoms", "si_ferry",
+            "family_justice_centers", "older_adult_centers", "ny_connects", "summerstage"}
+
+
+def P(id, name, category, description, who, cost, how, source_url, keywords, speed=None, provider=""):
     return dict(id=id, name=name, category=category, description=description, who=who,
-                cost=cost, how=how, source_url=source_url, keywords=keywords)
+                cost=cost, how=how, source_url=source_url, keywords=keywords,
+                speed=speed or ("today" if id in SAME_DAY else "apply"), provider=provider)
 
 
-PROGRAMS = [
+NONPROFIT = "Nonprofit"
+
+CURATED = [
     # ---------------------------------------------------------------- Food
     P("snap", "SNAP", "Food",
       "Money on an EBT card to buy groceries at stores and farmers markets.",
@@ -64,7 +74,45 @@ PROGRAMS = [
       "Usually free; some services may ask for a contribution based on income",
       "Call Aging Connect at 212-244-6469.",
       NYC + "dfta/services/in-home-services.page",
-      "meals delivered delivery food senior seniors older elderly homebound home 60"),
+      "meals delivered delivery food senior seniors older elderly homebound home 60 eat eaten alone"),
+    P("city_harvest", "City Harvest Mobile Markets and food map", "Food",
+      "Free fresh produce at outdoor Mobile Markets, plus a map of free food nearby.",
+      "Anyone who needs food. Some sites serve only residents of their borough. No sign-up is described.",
+      "Free", "Check the Mobile Market schedule or food map, then walk up during market hours. 646-412-0600.",
+      "https://www.cityharvest.org/food-map/",
+      "food groceries produce vegetables fruit free hungry pantry fridge market",
+      speed="today", provider=NONPROFIT),
+    P("food_bank_nyc", "Food Bank For New York City", "Food",
+      "Free groceries, hot meals and SNAP help at nearly 800 pantries, soup kitchens and mobile pantries.",
+      "Anyone who needs food. Dates and times vary, and food is available while supplies last.",
+      "Free", "Use Find Food on the Food Bank's site to search for a pantry near you.",
+      "https://www.foodbanknyc.org/get-help/",
+      "food groceries pantry pantries soup kitchen hungry meals snap help free",
+      speed="today", provider=NONPROFIT),
+    P("met_council", "Met Council food pantries", "Food",
+      "The country's largest kosher food pantry network, and a growing network of halal pantries.",
+      "People who don't have enough food, of any race, faith or background.",
+      "Free", "Call 212-453-9500.",
+      "https://www.metcouncil.org/services/food/",
+      "food kosher halal pantry groceries hungry jewish muslim free",
+      speed="today", provider=NONPROFIT),
+    P("citymeals", "Citymeals on Wheels", "Food",
+      "Home-delivered meals for older New Yorkers who can't shop or cook for themselves.",
+      "Age 60 or older, unable to make nutritious meals and with no one to do it, needing some help, "
+      "and able to live safely at home with services.",
+      "No cost to clients is stated", "Enter your address on Citymeals' site to find your case management agency, "
+      "or call 212-687-1234.",
+      "https://www.citymeals.org/get-meals",
+      "meals food delivered home homebound senior seniors older elderly grandmother grandfather cook shop eat eaten alone",
+      provider=NONPROFIT),
+    P("glwd", "God's Love We Deliver", "Food",
+      "Free home-delivered meals tailored to a medical condition, with no waitlist.",
+      "People living with or recovering from a serious illness, such as cancer, Alzheimer's, kidney failure, "
+      "COPD or HIV/AIDS, regardless of income.",
+      "Free", "Fill in the forms to start meal delivery, or call 212-294-8100.",
+      "https://www.glwd.org/get-meals/for-you-or-your-loved-ones/",
+      "meals food delivered sick illness cancer hiv aids kidney copd alzheimer medical diet",
+      provider=NONPROFIT),
     # ---------------------------------------------------------------- Cash & bills
     P("cash_assistance", "Cash Assistance", "Cash & bills",
       "Monthly cash help that can cover rent, utilities and other basic needs.",
@@ -126,7 +174,7 @@ PROGRAMS = [
       "Anyone experiencing homelessness or a housing crisis. Drop-in centers are open to everyone, regardless of immigration status.",
       "Free", "Go to the intake center for your situation (open 24/7), or call 311.",
       A + "homeless-intake-shelters-and-drop-in-centers-dics/",
-      "homeless shelter street sleeping housing crisis evicted shower drop"),
+      "homeless shelter street sleep sleeping nowhere tonight housing crisis evicted shower drop kicked"),
     P("mitchell_lama", "Mitchell-Lama housing", "Housing",
       "Affordable rentals and co-ops for moderate- and middle-income families, through waiting-list lotteries.",
       "Income limits apply, based on household and apartment size. Apply to each building's list separately.",
@@ -145,6 +193,27 @@ PROGRAMS = [
       "Free", "Call 646-786-0888 or contact the Homeowner Hub online.",
       A + "center-for-nyc-neighborhoods/",
       "homeowner foreclosure mortgage house home repair scam"),
+    P("housing_court_answers", "Housing Court Answers hotline", "Housing",
+      "Free information about Housing Court and referrals to free lawyers. It does not pay back rent.",
+      "Tenants and homeowners in NYC.",
+      "Free", "Call (212) 962-4795, Monday to Friday 9 am to 5 pm, or visit an information table at Housing Court.",
+      "https://housingcourtanswers.org/contact-us/",
+      "eviction evicted court housing court landlord tenant papers notice rent behind repairs",
+      speed="today", provider=NONPROFIT),
+    P("legal_aid", "The Legal Aid Society", "Housing",
+      "Free lawyers for low-income New Yorkers: housing, benefits, immigration, family and more.",
+      "Low-income New Yorkers.",
+      "Free", "Call 212-577-3300.",
+      "https://legalaidnyc.org/get-help/",
+      "lawyer legal eviction court benefits denied immigration family law attorney",
+      provider=NONPROFIT),
+    P("coalition_homeless", "Coalition for the Homeless crisis services", "Housing",
+      "Crisis help and eviction prevention for people who are homeless or about to be, plus nightly hot meals.",
+      "Homeless New Yorkers and people at risk of losing their home.",
+      "Free", "Call the Crisis Intervention Hotline: 1-888-358-2384.",
+      "https://www.coalitionforthehomeless.org/",
+      "homeless shelter street eviction evicted crisis sleeping nowhere couch meals",
+      speed="today", provider=NONPROFIT),
     # ---------------------------------------------------------------- Health
     P("medicaid", "Medicaid", "Health",
       "Free health insurance for doctor visits, hospital stays, mental health, prescriptions, vision and dental.",
@@ -195,12 +264,29 @@ PROGRAMS = [
       "See the official page", "Call HASA at 718-557-1399.",
       A + "hivaids-services-administration/",
       "hiv aids health"),
+    P("medicare_equipment", "Medicare: wheelchairs and scooters", "Health",
+      "Medicare Part B helps pay for wheelchairs, power wheelchairs and scooters as medical equipment.",
+      "People with Medicare Part B (usually 65 or older, or with a long-term disability) when a doctor sees them "
+      "in person and prescribes it as medically necessary.",
+      "20% of the approved amount after the Part B deductible",
+      "Ask the doctor for a prescription, then use a Medicare-enrolled equipment supplier (search on medicare.gov).",
+      "https://www.medicare.gov/coverage/wheelchairs-scooters",
+      "wheelchair wheelchairs scooter mobility walk walking walker equipment medicare senior older disability "
+      "disabled medical device"),
+    P("traid", "NY TRAID assistive technology loans", "Health",
+      "Regional TRAID Centers lend assistive devices and show people how to use them at home, school or work.",
+      "Any New Yorker with a disability.",
+      "No cost listed",
+      "Find the Regional TRAID Center for your county on the Justice Center's TRAID page.",
+      "https://www.justicecenter.ny.gov/traid-program",
+      "wheelchair mobility walker equipment device devices assistive technology loan borrow disability disabled "
+      "hearing vision walk walking"),
     P("ny_connects", "NYC NY Connects", "Health",
       "Free information and referrals for long-term care, like home care and caregiver support.",
       "Children and adults of any age, with or without a disability, regardless of income or insurance. Caregivers too.",
       "Free", "Call 311 and ask for NY Connects.",
       A + "nyc-ny-connects/",
-      "disability disabled home care caregiver senior older long term care"),
+      "disability disabled home care caregiver senior older long term care mobility aide"),
     # ---------------------------------------------------------------- Transit
     P("fair_fares", "Fair Fares NYC", "Transit",
       "Half-price subway, bus and Access-A-Ride fares.",
@@ -214,6 +300,15 @@ PROGRAMS = [
       "Reduced fares", "Apply by mail or at an MTA Customer Service Center.",
       A + "mta-reduced-fare-program/",
       "transit subway bus fares metrocard omny senior seniors older disability disabled"),
+    P("access_a_ride", "Access-A-Ride", "Transit",
+      "Door-to-door rides, 24/7 in all five boroughs, for people who can't use buses or subways.",
+      "People whose disability or health condition keeps them from using buses or subways for some or all trips. "
+      "Temporary conditions, like after surgery, can qualify. Immigration status is not asked.",
+      "Same fare as a bus or subway ride",
+      "Call 877-337-2017 to book an in-person assessment (the ride there is free), then send the mailed application.",
+      A + "access-a-ride/",
+      "wheelchair mobility walk walking walker cane disability disabled paratransit ride rides transport "
+      "transportation doctor appointment senior older bus subway stairs"),
     P("si_ferry", "Staten Island Ferry", "Transit",
       "A free 24/7 ferry between Staten Island and Lower Manhattan.",
       "Anyone. No ticket needed.",
@@ -337,6 +432,20 @@ PROGRAMS = [
       "Free", "Find a center on NYC Aging's site or call 212-244-6469.",
       NYC + "dfta/services/older-adult-center.page",
       "senior seniors older elderly center activities meals friends 60 lonely"),
+    P("safe_horizon", "Safe Horizon 24-hour hotline", "Legal, ID & family",
+      "Crisis counseling, safety planning and help finding shelter, 24/7, in more than 25 languages.",
+      "Anyone who has experienced domestic or partner violence, crime, abuse or sexual assault. Confidential.",
+      "Free", "Call 1-800-621-4673 any time, or use chat on Safe Horizon's site.",
+      "https://www.safehorizon.org/hotline",
+      "domestic violence abuse abusive partner husband boyfriend assault crime victim unsafe scared shelter",
+      speed="today", provider=NONPROFIT),
+    P("liveon_benefits", "LiveOn NY benefits help for older adults", "Legal, ID & family",
+      "Free help for older New Yorkers to apply for and renew SNAP, SCRIE/DRIE, HEAP, Medicare Savings and Lifeline.",
+      "Older New Yorkers, plus their families and caregivers.",
+      "Free", "Call 212-398-5045 or fill in the confidential screener on LiveOn NY's site.",
+      "https://www.liveon-ny.org/benefits-outreach",
+      "senior seniors older elderly retired benefits apply application help renew medicare grandmother grandfather",
+      speed="today", provider=NONPROFIT),
     # ---------------------------------------------------------------- Free things to do
     P("brooklyn_library", "Brooklyn Public Library card", "Free things to do",
       "A free library card for books, eBooks, museum passes and more.",
@@ -359,9 +468,22 @@ PROGRAMS = [
 ]
 
 
+def _city_programs():
+    """Programs imported from NYC's official benefits dataset (scripts/import_city_programs.py)."""
+    import json
+    from pathlib import Path
+    path = Path(__file__).resolve().parent.parent / "data" / "city_programs.json"
+    if not path.exists():
+        return []
+    return json.loads(path.read_text())["programs"]
+
+
+PROGRAMS = CURATED + _city_programs()
+
+
 def public_program(program):
-    return {key: value for key, value in program.items() if key != "keywords"} | {
-        "reviewed_on": REVIEWED_ON, "status": "Worth exploring",
+    return {key: value for key, value in program.items() if key not in ("keywords", "updated", "text")} | {
+        "reviewed_on": program.get("updated") or REVIEWED_ON, "status": "Worth exploring",
         "basis": "Topic match only; eligibility has not been assessed.",
     }
 
@@ -370,16 +492,115 @@ def _stem(word):
     return word[:-1] if len(word) > 3 and word.endswith("s") and not word.endswith("ss") else word
 
 
-def search_programs(query: str, limit: int = 8) -> list[dict]:
+# Everyday words mapped onto catalog keywords.
+SYNONYMS = {
+    "grandfather": "older", "grandmother": "older", "grandpa": "older", "grandma": "older",
+    "grandparent": "older", "elderly": "older", "aging": "older", "retired": "older",
+    "handicapped": "disabled", "disability": "disabled", "paralyzed": "disabled", "injured": "disabled",
+    "wheelchair": "mobility", "walker": "mobility", "cane": "mobility", "scooter": "mobility",
+    "starving": "hungry", "groceries": "food", "evicted": "eviction", "landlord": "rent",
+}
+# Words that say nothing about which program fits.
+FILLER = {"help", "need", "needs", "free", "get", "find", "want", "apply", "program", "programs", "nyc", "new",
+          "york", "city", "people", "please", "can", "anyone", "someone", "thing", "things", "really", "just",
+          "pay", "paying", "paid", "afford", "cant", "cannot"}
+_KEYWORDS = [{_stem(k): k for k in program["keywords"].split()} for program in PROGRAMS]
+BY_ID = {program["id"]: program for program in PROGRAMS}
+_ORDER = {program["id"]: i for i, program in enumerate(PROGRAMS)}
+_DOC_FREQ = {}
+for _words in _KEYWORDS:
+    for _w in _words:
+        _DOC_FREQ[_w] = _DOC_FREQ.get(_w, 0) + 1
+
+
+def _weight(word):
+    """Inverse document frequency: a word in 2 programs says more than one in 10."""
+    return math.log(1 + len(PROGRAMS) / _DOC_FREQ[word])
+
+
+def keyword_scores(query: str) -> dict:
+    """{program id: weighted keyword score}; rarer words count more."""
+    words = {_stem(w) for w in re.findall(r"[a-z0-9]+", query.lower())} - FILLER
+    words |= {_stem(SYNONYMS[w]) for w in words if w in SYNONYMS}
+    return {program["id"]: sum(_weight(w) for w in words & set(keywords))
+            for program, keywords in zip(PROGRAMS, _KEYWORDS) if words & set(keywords)}
+
+
+# Programs that only make sense if the person said something specific.
+HOMEOWNER = {"own", "owns", "owner", "homeowner", "homeowners", "property", "mortgage", "house", "foreclosure",
+             "buy", "buying", "co", "op"}
+REQUIRES = {pid: HOMEOWNER for pid in (
+    "city_senior_citizen_homeowners_exemption_sche", "city_disabled_homeowners_exemption_dhe",
+    "city_school_tax_relief_program_star", "city_veterans_exemption", "city_national_flood_insurance_program",
+    "cnycn", "homefirst")}
+
+
+def _allowed(program, words):
+    need = REQUIRES.get(program["id"])
+    return need is None or bool(need & words)
+
+
+_NO_MODEL = object()
+_model_cache = {"model": None}
+
+
+def need_model():
+    """The trained need-matching model (scripts/train_needs.py), or None."""
+    if _model_cache["model"] is None:
+        try:
+            from .ml.needs import NeedModel, MODEL_PATH
+            _model_cache["model"] = NeedModel.load(MODEL_PATH) if MODEL_PATH.exists() else _NO_MODEL
+        except Exception:
+            _model_cache["model"] = _NO_MODEL
+    model = _model_cache["model"]
+    return None if model is _NO_MODEL else model
+
+
+AGE = re.compile(r"\b(?:i'?m|i am|he'?s|she'?s|he is|she is|is|aged?|turning|turned)\s+(\d{1,3})\b", re.I)
+
+
+def with_age_words(query: str) -> str:
+    """'I'm 68' -> adds 'senior older'; '15' -> 'teen youth'. Ages say a lot about which programs fit."""
+    extra = []
+    for match in AGE.finditer(query):
+        age = int(match[1])
+        if 60 <= age <= 110:
+            extra.append("senior")
+        elif 13 <= age <= 19:
+            extra.append("teen")
+    return query + (" " + " ".join(extra) if extra else "")
+
+
+def search_programs(query: str, limit: int = 8, model="default") -> list[dict]:
+    """Programs related to what the person said. Uses the need-matching model when
+    one has been trained, else weighted keywords. model=None forces keywords."""
     if not isinstance(query, str) or not query.strip() or len(query) > 1000:
         raise ValueError("query must contain 1–1000 characters")
-    words = {_stem(w) for w in re.findall(r"[a-z0-9]+", query.lower())}
-    ranked = []
-    for index, program in enumerate(PROGRAMS):
-        keywords = {_stem(k): k for k in program["keywords"].split()}
-        matched = sorted({keywords[w] for w in words & set(keywords)})
-        if matched:
-            item = public_program(program)
-            item["basis"] = "Related to your request: " + ", ".join(matched) + ". Eligibility is not yet assessed."
-            ranked.append((len(matched), index, item))
-    return [item for _, _, item in sorted(ranked, key=lambda row: (-row[0], row[1]))][:limit]
+    model = need_model() if model == "default" else model
+    query = with_age_words(query)
+    scores = keyword_scores(query)
+    if model is not None:
+        ranked = model.rank(query, PROGRAMS, scores)
+    else:
+        ranked = sorted(((score, BY_ID[pid]) for pid, score in scores.items()),
+                        key=lambda pair: (-pair[0], _ORDER[pair[1]["id"]]))
+    said = set(re.findall(r"[a-z0-9]+", query.lower()))
+    ranked = [(score, program) for score, program in ranked if _allowed(program, said)]
+    if not ranked:
+        return []
+    # Drop weak side matches: keep programs at least 40% as relevant as the best,
+    # but don't cut a reasonable runner-up just because one program dominates.
+    best = ranked[0][0]
+    results = []
+    for score, program in ranked:
+        strong = score >= 0.4 * best
+        runner_up = len(results) < 4 and score >= 0.2 * best
+        if not (strong or runner_up) or len(results) == limit:
+            break
+        item = public_program(program)
+        words = sorted(w for w in program["keywords"].split()
+                       if _stem(w) in {_stem(x) for x in re.findall(r"[a-z0-9]+", query.lower())})
+        item["basis"] = ("Related to your request" + (": " + ", ".join(words[:6]) if words else "")
+                         + ". Eligibility is not yet assessed.")
+        results.append(item)
+    return results
