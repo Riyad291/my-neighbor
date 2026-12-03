@@ -6,6 +6,7 @@ from typing import Protocol
 from .interview import InterviewState
 from .stopping import CompleteQuestionnaire
 from .catalog import search_programs
+from .pantries import FoodSitesUnavailable, find_food
 
 LIMITATIONS = [
     "Research screening prototype, not an official eligibility determination.",
@@ -38,7 +39,12 @@ two adults. A single adult can explicitly confirm not married. False, zero and
 no children must be confirmed, never filled as defaults. Do not request names,
 SSNs, addresses or documents. A refusal stays unknown; explain the limitation.
 Each program found includes "who" (general requirements), "cost" and "how";
-the user sees them as cards. After finding programs, say that each card shows
+the user sees them as cards. If the user needs food now or today, ask only for a
+ZIP code or borough (never a street address) and call find_food_nearby. Name the
+first one or two places and when they open, say the cards show hours, phone and
+directions, and that hours can change so they should call ahead. Do not store
+the ZIP code with update_household. If nothing is open, say when the soonest one
+opens and that 311 can help too. After finding programs, say that each card shows
 who it is for, then ASK whether they want a few questions to estimate what
 they may qualify for. Only interview if they agree; otherwise keep helping
 them find programs. Once they agree, keep the interview going until nothing
@@ -67,6 +73,14 @@ TOOLS = [
      "not eligibility screening. Use English topic keywords. Returns official sources and next steps.",
      "input_schema": {"type": "object", "properties": {"query": {"type": "string"}},
                       "required": ["query"], "additionalProperties": False}},
+    {"name": "find_food_nearby", "description":
+     "Food pantries and soup kitchens near a New York City ZIP code (preferred) or borough, "
+     "from the city's live Food Help NYC list, ranked by how soon they open and how close "
+     "they are. Use when someone needs food now or soon.",
+     "input_schema": {"type": "object", "properties": {
+         "zip_code": {"type": "string", "pattern": "^1[0-9]{4}$"},
+         "borough": {"type": "string", "enum": ["Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"]}},
+         "additionalProperties": False}},
     {"name": "get_state", "description": "Read confirmed answers and missing fields.",
      "input_schema": {"type": "object", "properties": {}, "additionalProperties": False}},
     {"name": "update_household", "description":
@@ -109,6 +123,7 @@ class BenefitsAgent:
         self._last_key = None
         self._verbatim = ""
         self.programs = {}
+        self.places = None          # latest find_food_nearby result
         self.trace = []
         self.screen_calls = 0
 
@@ -122,6 +137,15 @@ class BenefitsAgent:
             self.programs.update({item["id"]: item for item in matches})
             return {"programs": matches, "screened": False,
                     "note": "Matches are based on topics, not eligibility."}
+        if name == "find_food_nearby":
+            if not set(arguments) <= {"zip_code", "borough"} or not arguments:
+                raise ValueError("give zip_code or borough")
+            try:
+                self.places = find_food(arguments.get("zip_code"), arguments.get("borough"))
+            except FoodSitesUnavailable:
+                return {"error": "The city's food site list couldn't be reached. Suggest calling 311 "
+                                 "or the Food Help NYC map: https://finder.nyc.gov/foodhelp/"}
+            return self.places
         if name == "update_household":
             if set(arguments) != {"updates"}:
                 raise ValueError("expected only updates")
@@ -152,7 +176,7 @@ class BenefitsAgent:
         if not self.state.missing() and self._last_key == self.state.profile().canonical():
             current = self._last_screen
         return self.state.snapshot() | {
-            "programs": list(self.programs.values()), "screening": current,
+            "programs": list(self.programs.values()), "screening": current, "food": self.places,
             "trace": self.trace[-12:], "turns": self.state.turn,
             "screen_calls": self.screen_calls,
         }

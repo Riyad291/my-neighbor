@@ -39,6 +39,13 @@
     <p class="caption neighbor" id="neighbor"></p>
   </div>
 
+  <section class="programs" id="food" hidden aria-label="Food near you">
+    <h2>Food near you</h2>
+    <p class="fine food-meta" id="food-meta"></p>
+    <div class="program-grid" id="food-places"></div>
+    <p class="fine">From the city’s <a href="https://finder.nyc.gov/foodhelp/" target="_blank" rel="noopener noreferrer">Food Help NYC</a> list of food pantries and soup kitchens. Hours can change: call ahead. Need help now? Call 311.</p>
+  </section>
+
   <section class="programs" id="programs" hidden aria-label="Programs to explore">
     <h2>Programs to explore</h2>
     <div class="program-grid" id="matches"></div>
@@ -53,7 +60,7 @@
   <h3>Your voice</h3>
   <p>Speech is turned into text by your browser’s built-in speech recognition. Depending on the browser, your recording may be sent to the browser maker’s speech service (for example Google in Chrome) to do this. Only the resulting text is sent to Neighbor.</p>
   <h3>Your information</h3>
-  <p>Conversations stay in this server’s memory for up to one hour. In live mode, messages are also sent to Anthropic. Use fictional information while testing. No names, documents or SSNs are needed.</p>
+  <p>Conversations stay in this server’s memory for up to one hour. In live mode, messages are also sent to Anthropic. Use fictional information while testing. No names, documents or SSNs are needed. If you ask for food nearby, your ZIP code or borough is only used on this server to sort places by distance; Neighbor downloads the city’s whole list instead of sending your ZIP code anywhere.</p>
   <h3>Screening limits</h3>
   <ul id="limitations"></ul>
   <p class="fine">Program summaries reviewed December 2, 2026. Always check the official source for current details.</p>

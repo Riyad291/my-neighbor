@@ -47,6 +47,23 @@ Culture Pass, free tax prep, free legal help and older adult centers. Each
 entry was paraphrased from its official page on December 2, 2026. Exact
 income limits and application dates are left out because they change.
 
+### Food today: pantries and soup kitchens near you
+
+When someone needs food, Neighbor asks for a ZIP code or borough (never a
+street address) and lists the nearest food pantries and soup kitchens.
+Places that are **open now** or **open later today** come first; at night it
+shows what opens soonest. Each card has today's status, weekly hours,
+notes such as "1st & 3rd Friday only", a phone number and directions.
+
+The list comes live from the city's **Food Help NYC** map
+(https://finder.nyc.gov/foodhelp/, HRA's Emergency Food Assistance Program,
+about 535 sites) and is refreshed every six hours (`src/pantries.py`). Neighbor
+downloads the whole list and sorts it on the server, so the ZIP code is never
+sent to the city or anyone else. ZIP code locations come from the Census
+Bureau's 2020 ZIP code file (`data/nyc_zip_centroids.json`, rebuilt by
+`scripts/build_zip_centroids.py`). If the city's list can't be reached,
+Neighbor says so and points to 311.
+
 Speech recognition is in `web/app.js` and uses the browser's Web Speech API. It works
 in Chrome, Edge and Safari but not Firefox. The microphone only works on
 `localhost` or HTTPS. Chrome sends the audio to Google's speech service to
@@ -129,6 +146,7 @@ Do not install it. Re-run the tests after any dependency change.
     reports/model_report.md     Latest training results.
     src/agent.py       Conversation loop and validated tools.   [implemented]
     src/catalog.py     Reviewed program summaries and retrieval.
+    src/pantries.py    Food pantries / soup kitchens near a ZIP (live city list).
     src/demo.py        Rule-based interviewer used without an API key.
     src/web.py         HTTP routes, isolated in-memory sessions.
     web/               Browser interface (HTML, CSS, JavaScript).

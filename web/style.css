@@ -79,3 +79,12 @@ dialog .fine{color:#7b8c85;text-align:left}
 
 @media(max-width:600px){.bar{padding:16px}.brand{font-size:19px}#new-chat{order:-1}.pill{font-size:11px;padding:6px 10px}.caption.neighbor{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.blob{animation-duration:40s!important}.orb-ring{animation:none}.orb{transform:none}}
+
+/* food near you */
+.food-meta{margin:-8px 0 16px}
+.place-status{background:#ffffff1f;color:var(--ink)}
+.place-status.open{background:var(--mint);color:var(--deep)}
+.place-status.soon{background:var(--lime);color:var(--deep)}
+.place-card .program-who p.place-note{margin-top:4px;color:var(--muted);font-size:12.5px}
+.place-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:auto}
+.fine a{color:var(--muted)}

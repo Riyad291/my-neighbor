@@ -63,6 +63,33 @@ function programCard(program) {
   return card;
 }
 
+function placeCard(place) {
+  const card = node("article", "program-card place-card");
+  const top = node("div", "program-top");
+  const open = place.today.startsWith("Open now") ? " open" : place.today.startsWith("Opens today") ? " soon" : "";
+  top.append(node("span", "program-category", `${place.distance_miles} mi away`),
+             node("span", "program-cost place-status" + open, place.today));
+  const where = place.address + (place.location_info ? ` · ${place.location_info}` : "");
+  card.append(top, node("h3", "", place.name), node("p", "", where));
+  for (const service of place.services) {
+    const block = node("div", "program-who");
+    block.append(node("strong", "", service.kind), node("p", "", service.hours));
+    if (service.notes) block.append(node("p", "place-note", service.notes));
+    card.append(block);
+  }
+  const links = node("div", "place-links");
+  if (place.phone) {
+    const call = node("a", "program-link", `Call ${place.phone}`);
+    call.href = "tel:" + place.phone.replace(/[^\d+]/g, "");
+    links.append(call);
+  }
+  const directions = node("a", "program-link", "Directions");
+  directions.href = place.directions_url; directions.target = "_blank"; directions.rel = "noopener noreferrer";
+  links.append(directions);
+  card.append(links);
+  return card;
+}
+
 function render(snapshot) {
   const messages = snapshot.messages;
   const lastUser = [...messages].reverse().find(m => m.role === "user");
@@ -70,6 +97,10 @@ function render(snapshot) {
   youLine.textContent = lastUser ? lastUser.text : "";
   botLine.textContent = lastBot ? lastBot.text : "";
   $("#captions").hidden = !messages.length;
+  const food = snapshot.food;
+  $("#food").hidden = !(food && food.places.length);
+  $("#food-meta").textContent = food ? `Near ${food.near} · checked ${food.checked_at}` : "";
+  $("#food-places").replaceChildren(...(food ? food.places.map(placeCard) : []));
   $("#programs").hidden = !snapshot.programs.length;
   $("#matches").replaceChildren(...snapshot.programs.map(programCard));
 }
