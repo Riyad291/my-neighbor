@@ -30,31 +30,13 @@ The two model files aren't committed (`*.joblib` is gitignored), so run both
 training commands once after cloning. Without them the app still works, using
 keyword search and a fixed question order.
 
-### Guided mode and Claude mode
+### How the conversation runs
 
-With no API key, Neighbor runs in **guided mode**. `src/demo.py` is a
-rule-based interviewer: it understands common requests, counts, ages, yes/no
-answers and money amounts, but not long open-ended stories. Guided mode is
-free, works offline and sends nothing to an AI company.
-
-For natural conversation, switch to **Claude mode**:
-
-1. Copy `.env.example` to `.env`.
-2. Set `ANTHROPIC_API_KEY` (from console.anthropic.com) and `ANTHROPIC_MODEL`
-   (for example `claude-sonnet-5-5`).
-3. Restart the server.
-
-Things to know about Claude mode:
-
-- **Cost:** it's billed per use, roughly 10–30¢ per conversation depending on
-  the model, so set a spending limit in the Anthropic Console.
-- **Data:** messages and tool results are sent to Anthropic.
-- **The key:** it stays on the server. Never put it in the browser or commit
-  `.env`.
-- **Testing:** Claude mode is implemented but hasn't yet been tested with a
-  real key.
-
-The About dialog in the app shows which mode is running.
+`src/demo.py` runs the conversation with built-in rules, while the machine
+learning models below decide which programs to show and which question to ask
+next. The conversation is handled on this server, not by an outside AI service. During
+the optional eligibility questions it understands short answers (counts, ages,
+yes/no and money amounts) rather than long explanations.
 
 ## What Neighbor does
 
@@ -198,7 +180,6 @@ accuracy.
   only receives the text.
 - **Conversations:** kept in server memory for up to one hour. There is no
   database.
-- **Claude mode:** messages are also sent to Anthropic.
 - **Personal details:** no names, documents or Social Security numbers are
   needed. Use made-up details while testing.
 
@@ -218,7 +199,7 @@ accuracy.
 ## Tests
 
 ```bash
-python -m pytest tests/ -q     # about 100 tests, ~1 min, no API key needed
+python -m pytest tests/ -q     # about 100 tests, ~1 min
 ```
 
 `policyengine-us` is pinned to **2.140.3**. Version 1.771.2 is broken: it
@@ -231,8 +212,8 @@ version, so don't install it. Re-run the tests after any dependency change.
 ```
 src/web.py          Web server: routes and in-memory sessions
 src/agent.py        Conversation loop, tools, limits shown to users
-src/demo.py         Guided mode (rule-based interviewer, no API key)
-src/llm.py          Claude mode (Anthropic API)
+src/demo.py         Conversation rules (the interviewer)
+src/llm.py          Optional AI-model adapter, not used by default
 src/catalog.py      Program catalog and search
 src/pantries.py     Food pantries and soup kitchens near a ZIP code
 src/engine.py       PolicyEngine wrapper (2025 rules)
