@@ -175,7 +175,8 @@ Half the stories are for learning; the other half are a final exam. Results
 are in `reports/needs_report.md`. On the exam, the right program appears in the
 top three 95% of the time, against 88% for keyword search alone. We wrote the
 exam stories ourselves, so real users will likely score lower. To teach the
-model more, add stories and retrain.
+model more, add stories, retrain, and commit the updated `data/ml/needs.joblib`
+(Render uses the committed file; it doesn't retrain).
 
 ### Eligibility: which question to ask next
 
@@ -251,7 +252,7 @@ changes with each new conversation too.
 ## Tests
 
 ```bash
-python -m pytest tests/ -q     # about 106 tests, under 1 min
+python -m pytest tests/ -q     # about 107 tests, under 1 min
 ```
 
 `policyengine-us` is pinned to **2.140.3**. Version 1.771.2 is broken: it
@@ -282,6 +283,8 @@ scripts/            Training, data import and data-building scripts
 data/               Imported programs, ZIP locations, stories, training data
 reports/            Latest training results for both models
 tests/              Automated tests
+Dockerfile          Container build used by Render (or any Docker host)
+render.yaml         Render blueprint: free plan, low-memory mode
 ```
 
 ## Calculator speed
