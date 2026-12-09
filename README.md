@@ -113,9 +113,6 @@ Program discovery is separate from screening: a topic match says **Worth
 exploring**, never that someone qualifies. The historical calculator remains
 fixed to 2025 with the inherited modeling limitations listed below.
 
-See [BUILD_GUIDE.md](BUILD_GUIDE.md) for the walkthrough and
-[TEAM_TASKS.md](TEAM_TASKS.md) for work that teammates can own.
-
 Conversational benefits eligibility for New Yorkers. A slot-filling agent over
 a deterministic rules engine, with a learned stopping policy.
 
@@ -147,8 +144,7 @@ the agent's conversation; `/quit` ends the CLI. No API key is needed for tests.
     python3 -m pytest tests/test_agent.py -q
     python3 -m pytest tests/ -q
 
-Read [BUILD_GUIDE.md](BUILD_GUIDE.md) for the code walkthrough and extension
-points. Live API behavior has not been verified with an account credential.
+Live API behavior has not been verified with an account credential.
 
 ### Screening limitations
 
@@ -164,7 +160,7 @@ Use Python 3.12 (the pinned versions in requirements-tested.txt need it):
 
     python3.12 -m venv .venv && source .venv/bin/activate
     pip install -r requirements-tested.txt
-    python -m pytest tests/ -q           # ~70 tests, ~1 min
+    python -m pytest tests/ -q           # ~100 tests, ~1 min
 
 `policyengine-us` is pinned to **2.140.3**. Version 1.771.2 is broken — it
 imports `spm_calculator.forecast`, which does not exist in any published
@@ -175,7 +171,6 @@ Do not install it. Re-run the tests after any dependency change.
 
     src/schema.py      HouseholdProfile — the shared contract.   [done]
     src/engine.py      PolicyEngine wrapper, cached, preloaded.  [done]
-    src/pums.py        ACS PUMS -> profiles.                     [YOURS]
     src/stopping.py    Fixed order + learned (model) question order.
     src/questions.py   The interview as topics (groups of fields).
     src/ml/            Eligibility model: features, simulator, labelling,
@@ -256,22 +251,6 @@ counts, ages, yes/no and money amounts in answer to the question it just
 asked, but not open-ended stories. With an API key, Claude does the same
 interview under the rules in `src/agent.py`. Both go through the same
 validated tools, and both follow the model's question order.
-
-## Division of work
-
-Written already because it is the interface everyone else codes against:
-the profile schema, the engine wrapper, the tests, and a fallback dataset.
-
-Yours, because these are the parts that teach and the parts an interviewer
-will ask you to explain:
-
-- **PUMS mapping** (`src/pums.py`) — real data engineering. The file lists
-  the variable map and six traps that have ruined people's results before.
-- **Stopping model** (`src/stopping.py`) — mask fields, train, report
-  calibration not just AUC.
-- **Agent loop** (`src/agent.py`) — write it without a framework. Fifteen
-  lines of loop, then tools, then state. If you can't explain every line, you
-  can't defend it in the room.
 
 ## Measured
 

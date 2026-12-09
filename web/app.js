@@ -227,7 +227,6 @@ async function reset() {
 }
 $("#new-chat").onclick = reset;
 $("#about-button").onclick = () => $("#about-dialog").showModal();
-$("#mode-button").onclick = () => $("#about-dialog").showModal();
 $("#close-about").onclick = () => $("#about-dialog").close();
 window.addEventListener("pagehide", () => stopListening(false));
 
@@ -235,8 +234,9 @@ async function initialize() {
   try {
     const [config, snapshot] = await Promise.all([api("/api/config"), api("/api/session")]);
     const live = config.mode === "live";
-    $("#mode-button").textContent = live ? "Live Claude mode" : "Guided demo";
-    $("#mode-button").classList.toggle("live", live);
+    $("#mode-note").textContent = live
+      ? "Right now Neighbor is powered by Claude, an AI model from Anthropic, so your messages are also sent to Anthropic."
+      : "Right now Neighbor uses its built-in guided mode: it runs entirely on this server and understands common requests. Messages are not sent to any AI company.";
     $("#limitations").replaceChildren(...config.limitations.map(item => node("li", "", item)));
     render(snapshot);
     supported = Boolean(Recognition);
@@ -245,7 +245,7 @@ async function initialize() {
     setState("idle");
   } catch {
     setState("idle", "Couldn’t connect. Refresh the page once the Python server is running.");
-    $("#mode-button").textContent = "Connection unavailable";
+    $("#mode-note").textContent = "Neighbor couldn’t reach its server.";
   }
 }
 initialize();

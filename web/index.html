@@ -12,7 +12,6 @@
 <header class="bar">
   <a class="brand" href="/" aria-label="Neighbor home"><span class="brand-mark">n<span>·</span></span>neighbor</a>
   <div class="bar-actions">
-    <button class="pill" id="mode-button">Connecting…</button>
     <button class="pill" id="new-chat">New conversation</button>
     <button class="pill" id="about-button">About</button>
   </div>
@@ -56,14 +55,29 @@
 <dialog id="about-dialog">
   <button class="dialog-close" id="close-about" aria-label="Close">×</button>
   <h2>Meet Neighbor</h2>
-  <p>Neighbor is a CUNY Tech Prep research project exploring spoken access to benefit information. Tap the bubble, describe what’s going on, then tap it again to stop. Neighbor replies in text and shows programs that may help, each with who it’s for, so you can check without sharing personal details. Answering its questions is optional.</p>
+  <p>Neighbor is a CUNY Tech Prep research project that helps New Yorkers find free help from the city, the state and nonprofits by talking instead of filling out forms. Tap the bubble, say what’s going on in your own words, then tap it again to stop. Neighbor replies in text and shows programs that may help.</p>
+  <p class="mode-note" id="mode-note">Checking how Neighbor is running…</p>
+
+  <h3>What you’ll see</h3>
+  <ul>
+    <li><strong>Help you can get today</strong>, such as food pantries and soup kitchens, is listed first.</li>
+    <li><strong>Programs you apply for</strong>, such as SNAP or rent help, take longer, so each card says who it’s for and links to the official page.</li>
+    <li><strong>Food near you:</strong> say your ZIP code or borough and Neighbor lists nearby pantries and soup kitchens, sorted by distance and which are open soonest.</li>
+    <li>Neighbor can also ask a few optional questions to estimate which major benefits your household may qualify for.</li>
+  </ul>
+
+  <h3>How it decides</h3>
+  <p>A machine learning model, trained on everyday descriptions of real New York problems, matches what you say to about 100 programs from the city’s official lists and trusted nonprofits. A second model, trained on fictional households scored by the PolicyEngine benefits calculator, picks the most useful question to ask next. Neither model decides whether you qualify; the agency running each program does.</p>
+
   <h3>Your voice</h3>
-  <p>Speech is turned into text by your browser’s built-in speech recognition. Depending on the browser, your recording may be sent to the browser maker’s speech service (for example Google in Chrome) to do this. Only the resulting text is sent to Neighbor.</p>
+  <p>Your browser’s built-in speech recognition turns speech into text. Depending on the browser, the recording may be sent to the browser maker’s speech service (for example Google in Chrome). Only the resulting text reaches Neighbor.</p>
+
   <h3>Your information</h3>
-  <p>Conversations stay in this server’s memory for up to one hour. In live mode, messages are also sent to Anthropic. Use fictional information while testing. No names, documents or SSNs are needed. If you ask for food nearby, your ZIP code or borough is only used on this server to sort places by distance; Neighbor downloads the city’s whole list instead of sending your ZIP code anywhere.</p>
-  <h3>Screening limits</h3>
+  <p>Conversations stay in this server’s memory for up to one hour, then are deleted. No names, documents or Social Security numbers are needed, so please use made-up details while testing. Your ZIP code or borough is only used on this server to sort nearby places; Neighbor downloads the city’s whole list instead of sending your ZIP code anywhere.</p>
+
+  <h3>Limits</h3>
   <ul id="limitations"></ul>
-  <p class="fine">Program summaries reviewed December 2, 2026. Always check the official source for current details.</p>
+  <p class="fine">Program summaries reviewed December 2, 2026. Always check the official page for current details.</p>
 </dialog>
 </body>
 </html>

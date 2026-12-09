@@ -9,12 +9,12 @@ from .catalog import search_programs
 from .pantries import FoodSitesUnavailable, find_food
 
 LIMITATIONS = [
-    "Research screening prototype, not an official eligibility determination.",
-    "The existing engine uses 2025 rules; this is not a current-year screening.",
-    "One family and one tax unit are assumed; complex households are not modeled.",
-    "The existing wrapper does not pass rent, disability or pregnancy to PolicyEngine.",
-    "City-only programs are available for discovery; their eligibility rules are not modeled.",
-    "Children's income is not forwarded by the inherited engine wrapper.",
+    "This is a research prototype, not an official eligibility decision. The agency running each program decides.",
+    "Benefit estimates use 2025 rules, so they may not match this year's income limits.",
+    "Estimates assume one family filing taxes together; shared or complex households aren't modeled.",
+    "Rent, disability, pregnancy and children's income are asked about but not yet used in the estimate.",
+    "City and nonprofit programs are suggested by topic; their own eligibility rules aren't checked.",
+    "Pantry and soup kitchen hours come from the city's list and can change, so call ahead.",
 ]
 
 SYSTEM = """You are a research benefits-screening assistant for New Yorkers.

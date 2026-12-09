@@ -5,9 +5,7 @@
 *.key
 secrets.*
 
-# Real data: PUMS files are large and you can re-download them.
 # data/synthetic.csv IS committed (seed=0, reproducible, 400 rows).
-data/pums_*
 data/*.zip
 data/raw/
 *.h5
