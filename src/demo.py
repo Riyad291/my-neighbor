@@ -87,6 +87,18 @@ def words_to_digits(text: str) -> str:
 FOOD = re.compile(r"\b(food|grocer\w*|hungry|hunger|starving|eat|eating|pantr\w*|meals?|soup kitchens?)\b", re.I)
 ASK_WHERE = ("What's your ZIP code? You can say the five digits one at a time, or just tell me your borough. "
              "I only use it to sort places by distance.")
+PLACES = (("restroom", re.compile(r"\b(bathrooms?|restrooms?|toilets?|washrooms?)\b", re.I)),
+          ("library", re.compile(r"\blibrar(y|ies)\b", re.I)),
+          ("computers", re.compile(r"\b(computers?|wi-?fi|internet|print|printer|printing|laptops?)\b", re.I)))
+PLACE_WORDS = {"library": ("libraries", "library"), "computers": ("places with free computers", "place"),
+               "restroom": ("public restrooms", "restroom")}
+
+
+def place_kind(text):
+    """'library', 'computers' or 'restroom' if the person is asking for one, else None."""
+    return next((kind for kind, pattern in PLACES if pattern.search(text or "")), None)
+
+
 INTERVIEW_OFFER = ("If you'd like, I can also ask a few quick questions to estimate what you may qualify for, "
                    "like SNAP. Would you like that?")
 DECLINE = re.compile(r"not sure|don.?t know|no idea|rather not|prefer not|skip|pass\b|unsure")
@@ -227,6 +239,7 @@ class GuidedDemoModel:
         self.summarized = None       # answers at the last summary (re-screen if they change)
         self.last_query = ""         # last program search, to notice food needs
         self.food_shown = False      # nearby food sites already listed
+        self.wanted_place = None     # 'library', 'computers' or 'restroom' to offer after a search
 
     # ----- tool helpers
     def _call(self, name, arguments, n):
@@ -272,6 +285,54 @@ class GuidedDemoModel:
         self.pending = None
         return self._tools(self._search(text[:1000], n))
 
+    def _place(self, latest, want, n):
+        """Look up nearby libraries, computers or restrooms if the text names a ZIP code or borough."""
+        zip_code = find_zip(latest)
+        borough = None if zip_code else find_borough(latest)
+        if not (zip_code or borough):
+            return None
+        where = {"zip_code": zip_code} if zip_code else {"borough": borough}
+        calls = [self._call("find_places_nearby", {"kind": want, **where}, n)]
+        if self.pending is None and want != "restroom":
+            self.started = True
+            calls.append(self._search(latest[:1000], n))
+        self.pending, self.wanted_place = None, None
+        return self._tools(*calls)
+
+    def _place_where_reply(self, text, n):
+        """Answer to 'what's your ZIP code?' after asking about a library, computers or a restroom."""
+        if re.search(r"not sure|don.?t know|no idea|unsure", text.lower()):
+            return self._say("That's okay. Which borough are you in, like Brooklyn, the Bronx or Queens?")
+        if parse_yes_no(text) is False or DECLINE.search(text.lower()):
+            self.pending = {"kind": "offer", "topic": None}
+            return self._say("Okay. " + INTERVIEW_OFFER)
+        if len(text.split()) < 8 and not place_kind(text):
+            return self._say("I didn't catch a New York City ZIP code. " + ASK_WHERE)
+        self.pending = None
+        return self._tools(self._search(text[:1000], n))
+
+    def _place_reply(self, nearby, search):
+        places = nearby["places"]
+        plural, single = PLACE_WORDS[nearby["kind"]]
+        if not places:
+            self.pending = {"kind": "offer", "topic": None}
+            return self._say(f"I couldn't find {plural} near there. You can call 311 for help. " + INTERVIEW_OFFER)
+        first = places[0]
+        at = f" at {first['address'].split(',')[0]}" if first["address"] else ""
+        today = first["today"][0].lower() + first["today"][1:]
+        text = (f"The closest {single} is {first['name']}{at}, about {first['distance_miles']} miles away. "
+                f"Its hours {today.replace('today:', 'today are')}. " if today.startswith("today:") else
+                f"The closest {single} is {first['name']}{at}, about {first['distance_miles']} miles away. ")
+        text += (f"I've put {len(places)} {plural} on your screen with hours and directions. "
+                 "Hours can change, so check before you go.")
+        if search and search.get("programs"):
+            text += " I've also added programs that may help."
+        if self.summarized is not None:
+            self.pending = None
+            return self._say(text)
+        self.pending = {"kind": "offer", "topic": None}
+        return self._say(text + " " + INTERVIEW_OFFER)
+
     # ----- choosing and wording the next question
     def _topic(self):
         if self.locked and missing_in(self.locked, self.answers):
@@ -292,9 +353,6 @@ class GuidedDemoModel:
             return None
         missing = missing_in(topic, a)
         alone = a.get("n_adults") == 1 and a.get("n_children") == 0
-        if topic == "location":
-            self.pending = {"kind": "state", "topic": topic}
-            return "First, do you live in New York?"
         if topic == "household":
             if "n_adults" in missing:
                 self.pending = {"kind": "count", "topic": topic, "field": "n_adults"}
@@ -376,17 +434,7 @@ class GuidedDemoModel:
             self.skipped.add(p["topic"])
             self.locked = None
             return "skip", None
-        if kind == "state":
-            answer = parse_yes_no(text)
-            if answer is None and re.search(r"new york|nyc|brooklyn|queens|bronx|manhattan|staten", text.lower()):
-                answer = True
-            if answer is True:
-                return "update", {"state": "NY"}
-            if answer is False:
-                self.skipped.add("location")
-                return "say", ("This prototype only covers New York, so I can't check eligibility for you. "
-                               "The program links on screen are New York City programs.")
-        elif kind == "count":
+        if kind == "count":
             n = parse_count(text, adults=p["field"] == "n_adults")
             if n is not None:
                 return "update", {p["field"]: n}
@@ -485,6 +533,19 @@ class GuidedDemoModel:
         if latest == "Run the historical screening.":
             return self._tools(self._call("screen_benefits", {}, n))
         kind = self.pending["kind"] if self.pending else None
+        if kind in (None, "offer", "food_offer", "food_where", "place_where") and not FOOD.search(latest):
+            # A library, computers or a restroom: nearby places once there's a ZIP code or borough.
+            want = place_kind(latest) or (self.pending["place"] if kind == "place_where" else None)
+            if want:
+                found = self._place(latest, want, n)
+                if found:
+                    return found
+                if kind == "place_where":
+                    return self._place_where_reply(latest, n)
+                if want == "restroom":
+                    self.pending = {"kind": "place_where", "topic": None, "place": want}
+                    return self._say("I can find public restrooms near you. " + ASK_WHERE)
+                self.wanted_place = want
         if kind in (None, "offer", "food_offer", "food_where"):
             # A ZIP code or borough while not interviewing: food sites nearby.
             food = self._food(latest, n) if (kind in ("food_offer", "food_where") or FOOD.search(latest)) else None
@@ -522,7 +583,14 @@ class GuidedDemoModel:
         screen = next((item for item in results if "likely_eligible" in item), None)
         search = next((item for item in results if "screened" in item), None)
 
-        food = next((item for item in results if "places" in item), None)
+        food = next((item for item in results if "places" in item and "kind" not in item), None)
+        nearby = next((item for item in results if "places" in item and "kind" in item), None)
+        if any("nearby places" in e for e in errors):
+            self.pending = {"kind": "offer", "topic": None}
+            return self._say("I couldn't reach the city's list of places just now. You can call 311 for help. "
+                             + INTERVIEW_OFFER)
+        if nearby:
+            return self._place_reply(nearby, search)
         if any("food site list" in e for e in errors):
             self.pending = {"kind": "offer", "topic": None}
             return self._say("I couldn't reach the city's food site list just now. You can call 311, or open the "
@@ -565,6 +633,12 @@ class GuidedDemoModel:
             listed = spoken_list(search["programs"])
             found = f"I found {len(names)} program{'s' if len(names) != 1 else ''} that may help"
             found += (". " if listed.startswith("Help you can get today") else ": ") + listed
+            if self.wanted_place:
+                plural = PLACE_WORDS[self.wanted_place][0]
+                self.pending = {"kind": "place_where", "topic": None, "place": self.wanted_place}
+                self.wanted_place = None
+                return self._say(f"{found}. If you'd like, tell me your ZIP code or borough and I'll find "
+                                 f"{plural} near you.")
             if FOOD.search(self.last_query) and not self.food_shown:
                 self.pending = {"kind": "food_offer", "topic": None}
                 return self._say(f"{found}. If you need food today, tell me your ZIP code or borough and I'll "

@@ -459,5 +459,34 @@
   "city_veterans_exemption": [
    "property tax break for veterans"
   ]
- }
+ },
+ "brooklyn_library": [
+  "free library card in Brooklyn",
+  "borrow books for free in Brooklyn"
+ ],
+ "nypl_card": [
+  "library card in Manhattan",
+  "borrow books in the Bronx",
+  "library card on Staten Island",
+  "free ebooks"
+ ],
+ "queens_library_card": [
+  "library card in Queens",
+  "borrow books in Queens"
+ ],
+ "bpl_technology": [
+  "I need to use a computer in Brooklyn",
+  "where can I print something in Brooklyn",
+  "free wifi in Brooklyn",
+  "help using my phone or email"
+ ],
+ "bpl_adult_learning": [
+  "I want to learn English in Brooklyn",
+  "get my GED in Brooklyn",
+  "English classes for adults"
+ ],
+ "bpl_business_career": [
+  "help starting a small business in Brooklyn",
+  "job search help in Brooklyn"
+ ]
 }

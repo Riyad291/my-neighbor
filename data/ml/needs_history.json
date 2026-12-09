@@ -5,19 +5,19 @@
   "learning": {
    "stories": 40,
    "hit_at_3": 0.9,
-   "recall_at_5": 0.643,
-   "mrr": 0.872,
+   "recall_at_5": 0.637,
+   "mrr": 0.859,
    "urgent_same_day_at_3": 1.0
   },
   "exam": {
    "stories": 40,
    "hit_at_3": 0.875,
-   "recall_at_5": 0.67,
-   "mrr": 0.826,
+   "recall_at_5": 0.657,
+   "mrr": 0.814,
    "urgent_same_day_at_3": 0.8
   },
   "recipe": null,
-  "objective": 0.8301,
+  "objective": 0.827,
   "kept": true
  },
  {
@@ -26,15 +26,15 @@
   "learning": {
    "stories": 40,
    "hit_at_3": 0.925,
-   "recall_at_5": 0.695,
-   "mrr": 0.908,
+   "recall_at_5": 0.689,
+   "mrr": 0.892,
    "urgent_same_day_at_3": 1.0
   },
   "exam": {
    "stories": 40,
    "hit_at_3": 0.95,
    "recall_at_5": 0.685,
-   "mrr": 0.858,
+   "mrr": 0.866,
    "urgent_same_day_at_3": 0.8
   },
   "recipe": {
@@ -42,7 +42,7 @@
    "weight": 0.2,
    "urgent_bonus": 0.25
   },
-  "objective": 0.8618,
+  "objective": 0.8584,
   "kept": true
  },
  {
@@ -51,15 +51,15 @@
   "learning": {
    "stories": 40,
    "hit_at_3": 0.95,
-   "recall_at_5": 0.581,
-   "mrr": 0.913,
+   "recall_at_5": 0.558,
+   "mrr": 0.933,
    "urgent_same_day_at_3": 0.857
   },
   "exam": {
    "stories": 40,
    "hit_at_3": 0.975,
-   "recall_at_5": 0.638,
-   "mrr": 0.927,
+   "recall_at_5": 0.645,
+   "mrr": 0.944,
    "urgent_same_day_at_3": 0.8
   },
   "recipe": {
@@ -67,7 +67,7 @@
    "weight": 0.8,
    "urgent_bonus": 0.25
   },
-  "objective": 0.8263,
+  "objective": 0.8214,
   "kept": false
  }
 ]

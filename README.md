@@ -1,10 +1,13 @@
 # Neighbor: NYC benefits navigator
 
 Neighbor helps New Yorkers find free help from the city, the state and
-nonprofits by talking instead of filling out forms. You tap the bubble and
-describe your situation out loud. Neighbor replies in text and shows cards for
+nonprofits by talking instead of filling out forms. You tap the 8-bit
+neighbor and describe your situation out loud. Neighbor replies in text and shows cards for
 programs that may help. Same-day help, such as a food pantry tonight, is listed
 before programs you apply for and wait on, such as SNAP.
+
+Neighbor is built for New York City, so it assumes everyone lives in New York
+and never asks.
 
 This is a CUNY Tech Prep research prototype. It suggests programs and
 estimates eligibility, and it never tells anyone they are not eligible.
@@ -42,13 +45,21 @@ yes/no and money amounts) rather than long explanations.
 
 ### Programs that may help
 
-The catalog has 98 free or low-cost programs and services:
+The catalog has 103 free or low-cost programs and services:
 
-- **57 government programs written by hand** (`src/catalog.py`), paraphrased
-  from official pages on December 2, 2026. Examples: SNAP, Medicaid, Fair
-  Fares, Access-A-Ride, library cards, Culture Pass, free tax prep and older
-  adult centers. Exact income limits and dates are left out because they
-  change.
+- **62 government and public library programs written by hand**
+  (`src/catalog.py`), paraphrased from official pages in December 2026.
+  Examples: SNAP, Medicaid, Fair Fares, Access-A-Ride, Culture Pass, free tax
+  prep and older adult centers. Exact income limits and dates are left out
+  because they change.
+- **Library cards for all three library systems:** New York Public Library
+  (Manhattan, the Bronx, Staten Island), Brooklyn Public Library and Queens
+  Public Library, from the city's guide to library cards
+  (https://www.nyc.gov/assets/dycd/downloads/pdf/Library_Card_doc_final.pdf).
+  Brooklyn Public Library's free computers and Wi-Fi, adult classes (English,
+  HSE/GED) and Business & Career Center come from its own website. The NYPL
+  and Queens websites block automated reading, so only the city's guide was
+  used for them.
 - **10 nonprofits** (also in `src/catalog.py`): City Harvest, Food Bank For
   NYC, Met Council, Citymeals on Wheels, God's Love We Deliver, Legal Aid
   Society, Housing Court Answers, Coalition for the Homeless, Safe Horizon and
@@ -84,6 +95,25 @@ the server, so the ZIP code is never sent anywhere.
 ZIP code locations come from the Census Bureau's 2020 ZIP code file
 (`data/nyc_zip_centroids.json`, built by `scripts/build_zip_centroids.py`). If
 the city's list can't be reached, Neighbor says so and points to 311.
+
+### Libraries, free computers and public restrooms
+
+Ask for a library, a computer or Wi-Fi, or a bathroom, then say a ZIP code or
+borough, and Neighbor lists the five closest places with today's hours,
+details, a phone number, a website and directions (`src/places.py`).
+
+- **Libraries and free computers:** NYC Open Data's Citywide Public Computer
+  Centers (https://data.cityofnewyork.us/d/sejx-2gn3), about 510 places,
+  including over 200 public library branches. Places only for older adults
+  are listed after open-to-all places at about the same distance. Mobile vans
+  without a fixed address are left out.
+- **Public restrooms:** NYC Open Data's Public Restrooms
+  (https://data.cityofnewyork.us/d/i7jb-7jku), about 1,000 that are listed as
+  operational.
+
+Both lists are downloaded whole and refreshed every 12 hours, so the ZIP code
+is never sent anywhere. If NYC Open Data can't be reached, Neighbor says so
+and points to 311.
 
 ### Optional eligibility questions
 
@@ -173,6 +203,17 @@ Results are in `reports/model_report.md`. The labelled households
 results show how well the model imitates the calculator, not real-world
 accuracy.
 
+## Look and feel
+
+The neighbor is a pixel-art character drawn on a canvas (`web/sprite.js`). It
+looks at you while idle, listens when tapped, and mouths its reply as the text
+appears (there is no sound). Each new conversation brings a neighbor with a
+different look, because New York is home to people from everywhere. Behind it,
+an 8-bit New York street (`web/city.js`) with taxis, buses and people walking
+changes with each new conversation too.
+
+The look before these changes is saved as the git tag `ui-original`.
+
 ## Privacy
 
 - **Speech:** recognition happens in the browser (Web Speech API, in
@@ -180,6 +221,8 @@ accuracy.
   only receives the text.
 - **Conversations:** kept in server memory for up to one hour. There is no
   database.
+- **Location:** only a ZIP code or borough, never a street address, and it
+  is used on this server to sort places by distance.
 - **Personal details:** no names, documents or Social Security numbers are
   needed. Use made-up details while testing.
 
@@ -199,7 +242,7 @@ accuracy.
 ## Tests
 
 ```bash
-python -m pytest tests/ -q     # about 100 tests, ~1 min
+python -m pytest tests/ -q     # about 106 tests, under 1 min
 ```
 
 `policyengine-us` is pinned to **2.140.3**. Version 1.771.2 is broken: it
@@ -216,6 +259,7 @@ src/demo.py         Conversation rules (the interviewer)
 src/llm.py          Optional AI-model adapter, not used by default
 src/catalog.py      Program catalog and search
 src/pantries.py     Food pantries and soup kitchens near a ZIP code
+src/places.py       Libraries, free computers and restrooms near a ZIP code
 src/engine.py       PolicyEngine wrapper (2025 rules)
 src/schema.py       Household profile shared by the interview and the engine
 src/interview.py    Validated interview answers
@@ -223,7 +267,8 @@ src/questions.py    Interview questions grouped into topics
 src/stopping.py     Fixed or model-chosen question order
 src/cli.py          Terminal version (python -m src.cli --demo)
 src/ml/             Need-matching model and eligibility model
-web/                Browser interface (HTML, CSS, JavaScript)
+web/                Browser interface (HTML, CSS, JavaScript, pixel art)
+docs/               System design diagram (open in excalidraw.com)
 scripts/            Training, data import and data-building scripts
 data/               Imported programs, ZIP locations, stories, training data
 reports/            Latest training results for both models

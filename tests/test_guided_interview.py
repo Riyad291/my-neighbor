@@ -58,9 +58,9 @@ def test_asks_until_complete_then_screens_once():
     first = bot.reply("help with rent")
     assert "Cash Assistance" in [p["name"] for p in bot.snapshot()["programs"]]
     assert "who it's for" in first and first.endswith("?")
-    assert bot.state.answers == {}                    # nothing personal asked yet
-    assert "New York" in bot.reply("yes")             # opted in: the interview starts
-    reply = talk(bot, "yes", "1", "0", "34", "no", "$1,500 a month", "no", "no", "no", "no")
+    assert bot.state.answers == {"state": "NY"}       # nothing personal asked yet
+    assert "adults" in bot.reply("yes")               # opted in: the interview starts (no "do you live in New York?")
+    reply = talk(bot, "1", "0", "34", "no", "$1,500 a month", "no", "no", "no", "no")
     assert "rent" in reply and bot.screen_calls == 0           # rent still missing: keeps asking
     reply = bot.reply("1200")
     assert bot.state.missing() == [] and bot.screen_calls == 1
@@ -70,7 +70,7 @@ def test_asks_until_complete_then_screens_once():
 
 def test_vague_amount_gets_a_follow_up_question():
     bot = agent()
-    talk(bot, "help with rent", "yes", "yes", "1", "0", "40", "no")
+    talk(bot, "help with rent", "yes", "1", "0", "40", "no")
     assert "per month, or per year" in bot.reply("about 2000")
     assert "adults.0.employment_income" not in bot.state.answers
     bot.reply("per year")
@@ -79,7 +79,7 @@ def test_vague_amount_gets_a_follow_up_question():
 
 def test_hourly_pay_asks_for_hours():
     bot = agent()
-    talk(bot, "help with rent", "yes", "yes", "1", "0", "40", "no")
+    talk(bot, "help with rent", "yes", "1", "0", "40", "no")
     assert "hours a week" in bot.reply("15 an hour")
     bot.reply("20")
     assert bot.state.answers["adults.0.employment_income"] == 15 * 20 * 52
@@ -87,7 +87,7 @@ def test_hourly_pay_asks_for_hours():
 
 def test_unclear_answer_is_asked_again_and_nothing_is_guessed():
     bot = agent()
-    talk(bot, "help with rent", "yes", "yes")
+    talk(bot, "help with rent", "yes")
     reply = bot.reply("hmm let me think")
     assert "didn't catch" in reply and "adults" in reply
     assert "n_adults" not in bot.state.answers
@@ -95,8 +95,8 @@ def test_unclear_answer_is_asked_again_and_nothing_is_guessed():
 
 def test_a_yes_leads_to_person_by_person_questions():
     bot = agent(CompleteQuestionnaire())
-    # fixed order: place, adults, children, two ages, married, two wages, self-employment
-    reply = talk(bot, "help with rent", "yes", "yes", "2", "0", "40", "70", "yes", "none", "0", "no")
+    # fixed order: adults, children, two ages, married, two wages, self-employment
+    reply = talk(bot, "help with rent", "yes", "2", "0", "40", "70", "yes", "none", "0", "no")
     assert "Social Security" in reply
     reply = bot.reply("yes")                       # "Does anyone get Social Security?" -> yes
     assert "How much do you get from Social Security" in reply
@@ -108,7 +108,7 @@ def test_a_yes_leads_to_person_by_person_questions():
 
 def test_married_with_one_adult_rechecks_household_size():
     bot = agent()
-    talk(bot, "help with rent", "yes", "yes", "1", "0", "40")
+    talk(bot, "help with rent", "yes", "1", "0", "40")
     assert "How many adults" in bot.reply("yes")
     bot.reply("2")
     assert bot.state.answers["n_adults"] == 2 and "is_married" not in bot.state.answers
@@ -116,7 +116,7 @@ def test_married_with_one_adult_rechecks_household_size():
 
 def test_declined_question_is_skipped_and_never_filled():
     bot = agent()
-    talk(bot, "help with rent", "yes", "yes", "1", "0", "40", "no")
+    talk(bot, "help with rent", "yes", "1", "0", "40", "no")
     reply = bot.reply("I'd rather not say")
     assert "skip" in reply and "adults.0.employment_income" not in bot.state.answers
     reply = talk(bot, "no", "no", "no", "no", "1000")
@@ -163,7 +163,7 @@ def test_model_learns_and_asks_about_what_matters_first(toy_model):
 
 def test_learned_policy_orders_questions_but_cannot_skip_screening_inputs(toy_model):
     bot = agent(LearnedQuestionnaire(toy_model))
-    talk(bot, "help with rent", "yes", "yes", "1")
+    talk(bot, "help with rent", "yes", "1")
     assert "earn" in bot.reply("0")                    # wages asked straight after household size
     decision = bot.policy.decide(bot.state)
     assert decision.estimate and decision.next_topic in FIXED_ORDER
@@ -174,9 +174,9 @@ def test_saying_no_to_questions_keeps_everything_private():
     bot = agent()
     bot.reply("I need help paying my bills")
     reply = bot.reply("no thanks")
-    assert "No problem" in reply and bot.state.answers == {}
+    assert "No problem" in reply and bot.state.answers == {"state": "NY"}
     assert "Culture Pass" in bot.reply("free museum")       # a new request is a new search
-    assert bot.state.answers == {}
+    assert bot.state.answers == {"state": "NY"}
 
 
 def test_every_card_lists_who_it_is_for():
@@ -197,7 +197,7 @@ def test_a_new_request_replaces_the_cards():
 
 def test_changing_the_subject_mid_interview_switches_topic_and_keeps_answers():
     bot = agent()
-    talk(bot, "help paying rent", "yes", "yes")                 # interview started, one answer given
+    talk(bot, "help paying rent", "yes")                 # interview started
     reply = bot.reply("my grandfather needs a wheelchair, he has trouble walking")
     ids = [p["id"] for p in bot.snapshot()["programs"]]
     assert ids[0] in ("medicare_equipment", "access_a_ride") and "rent_freeze" not in ids

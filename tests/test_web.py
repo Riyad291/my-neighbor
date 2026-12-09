@@ -38,9 +38,9 @@ def test_demo_conversation_then_historical_screening(app):
 def test_clients_are_isolated_and_reset_clears_facts(app):
     with TestClient(app) as alice, TestClient(app) as bob:
         alice.post("/api/chat", json={"message": SCENARIOS[1]["text"]})
-        assert bob.get("/api/session").json()["answers"] == {}
+        assert bob.get("/api/session").json()["answers"] == {"state": "NY"}
         reset = alice.post("/api/reset").json()
-        assert reset["answers"] == {} and reset["messages"] == []
+        assert reset["answers"] == {"state": "NY"} and reset["messages"] == []
         assert reset["programs"] == []
 
 

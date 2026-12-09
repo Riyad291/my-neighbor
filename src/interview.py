@@ -10,10 +10,16 @@ HOUSEHOLD_FIELDS = ("state", "n_adults", "n_children", "is_married", "rent")
 PERSON_PATH = re.compile(r"^(adults|children)\.(0|[1-9][0-9]*)\.([a-z_]+)$")
 
 
+def _new_york() -> dict:
+    """Neighbor is built for New York City, so every user is taken to live in New York."""
+    return {"state": "NY"}
+
+
 @dataclass
 class InterviewState:
-    answers: dict = field(default_factory=dict)
-    provenance: dict = field(default_factory=dict)
+    answers: dict = field(default_factory=_new_york)
+    provenance: dict = field(default_factory=lambda: {
+        "state": Prov(source="default", verbatim="Neighbor serves New York City")})
     turn: int = 0
 
     def missing(self) -> list[str]:

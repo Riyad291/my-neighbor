@@ -62,8 +62,8 @@
 {"id": "s62", "group": "low_income", "urgent": false, "source": "tenant_hearings", "text": "my landlord won't fix the heat and there are mice everywhere", "helpful": ["housing_court_answers", "legal_aid"]}
 {"id": "s63", "group": "older", "urgent": false, "source": "older_finances", "text": "I'm a veteran and I own my home, are there any tax breaks for vets", "helpful": ["city_veterans_exemption"]}
 {"id": "s64", "group": "low_income", "urgent": true, "source": "poverty_2025", "text": "I'm a veteran and I'm homeless", "helpful": ["city_supportive_housing_for_veterans", "homeless_services", "coalition_homeless"]}
-{"id": "s65", "group": "low_income", "urgent": false, "source": "poverty_tracker", "text": "I want to go to a museum with my kids but we can't afford tickets", "helpful": ["culture_pass", "brooklyn_library"]}
-{"id": "s66", "group": "family", "urgent": false, "source": "poverty_tracker", "text": "free things to do with kids this weekend", "helpful": ["culture_pass", "summerstage", "brooklyn_library", "si_ferry"]}
+{"id": "s65", "group": "low_income", "urgent": false, "source": "poverty_tracker", "text": "I want to go to a museum with my kids but we can't afford tickets", "helpful": ["culture_pass", "brooklyn_library", "nypl_card", "queens_library_card"]}
+{"id": "s66", "group": "family", "urgent": false, "source": "poverty_tracker", "text": "free things to do with kids this weekend", "helpful": ["culture_pass", "summerstage", "brooklyn_library", "nypl_card", "queens_library_card", "si_ferry"]}
 {"id": "s67", "group": "older", "urgent": false, "source": "medicaid_home_care", "text": "my husband has dementia and I can't take care of him alone anymore", "helpful": ["ny_connects", "city_home_care_services_program", "medicaid"]}
 {"id": "s68", "group": "older", "urgent": false, "source": "older_no_retirement", "text": "I'm 65 and need help paying for my medicine", "helpful": ["medicaid", "liveon_benefits"]}
 {"id": "s69", "group": "working", "urgent": false, "source": "poverty_tracker", "text": "I need birth control but I don't have insurance", "helpful": ["city_family_planning_benefit_program_fpbp", "condoms", "nyc_care"]}

@@ -124,13 +124,13 @@ def create_app(agent_factory=None, mode=None):
             saved = copy.deepcopy((session.agent.messages, session.agent.state,
                                    session.agent.programs, session.agent.trace,
                                    session.agent._last_key, session.agent._last_screen,
-                                   session.agent.screen_calls, session.agent.places))
+                                   session.agent.screen_calls, session.agent.places, session.agent.nearby))
             try:
                 reply = session.agent.reply(text)
             except Exception:
                 (session.agent.messages, session.agent.state, session.agent.programs,
                  session.agent.trace, session.agent._last_key, session.agent._last_screen,
-                 session.agent.screen_calls, session.agent.places) = saved
+                 session.agent.screen_calls, session.agent.places, session.agent.nearby) = saved
                 raise HTTPException(502, "We couldn't get a reply. Please try again; your previous conversation is intact.")
             session.transcript.extend([{"role": "user", "text": text}, {"role": "assistant", "text": reply}])
             return view(session)

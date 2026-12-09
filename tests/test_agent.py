@@ -176,4 +176,4 @@ def test_truncated_tool_request_is_not_executed():
     agent = BenefitsAgent(Truncated())
     with pytest.raises(RuntimeError, match="truncated"):
         agent.reply("hi")
-    assert agent.state.answers == {}
+    assert agent.state.answers == {"state": "NY"}            # only the New York default

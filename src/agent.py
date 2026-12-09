@@ -7,6 +7,7 @@ from .interview import InterviewState
 from .stopping import CompleteQuestionnaire
 from .catalog import search_programs
 from .pantries import FoodSitesUnavailable, find_food
+from .places import KINDS, PlacesUnavailable, find_places
 
 LIMITATIONS = [
     "This is a research prototype, not an official eligibility decision. The agency running each program decides.",
@@ -18,6 +19,8 @@ LIMITATIONS = [
 ]
 
 SYSTEM = """You are a research benefits-screening assistant for New Yorkers.
+Every user lives in New York City: state is already recorded as NY. Never ask
+whether they live in New York or which state they live in.
 First help the user discover relevant programs: use search_programs with English
 keywords reflecting their needs (food, housing, cash, transport, health, energy).
 This searches a reviewed catalog, NOT the live web. Program matches do not mean
@@ -47,7 +50,9 @@ ZIP code or borough (never a street address) and call find_food_nearby. Name the
 first one or two places and when they open, say the cards show hours, phone and
 directions, and that hours can change so they should call ahead. Do not store
 the ZIP code with update_household. If nothing is open, say when the soonest one
-opens and that 311 can help too. After finding programs, say that each card shows
+opens and that 311 can help too. For a library, free computers, Wi-Fi or
+printing, or a public restroom, ask for a ZIP code or borough the same way and
+call find_places_nearby with kind library, computers or restroom. After finding programs, say that each card shows
 who it is for, then ASK whether they want a few questions to estimate what
 they may qualify for. Only interview if they agree; otherwise keep helping
 them find programs. Once they agree, keep the interview going until nothing
@@ -84,6 +89,16 @@ TOOLS = [
          "zip_code": {"type": "string", "pattern": "^1[0-9]{4}$"},
          "borough": {"type": "string", "enum": ["Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"]}},
          "additionalProperties": False}},
+    {"name": "find_places_nearby", "description":
+     "Public libraries (kind=library), places with free computers and Wi-Fi such as libraries, "
+     "older adult centers and community centers (kind=computers), or working public restrooms "
+     "(kind=restroom) near a New York City ZIP code (preferred) or borough, from NYC Open Data. "
+     "Nearest first, with today's hours, phone and directions.",
+     "input_schema": {"type": "object", "properties": {
+         "kind": {"type": "string", "enum": list(KINDS)},
+         "zip_code": {"type": "string", "pattern": "^1[0-9]{4}$"},
+         "borough": {"type": "string", "enum": ["Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"]}},
+         "required": ["kind"], "additionalProperties": False}},
     {"name": "get_state", "description": "Read confirmed answers and missing fields.",
      "input_schema": {"type": "object", "properties": {}, "additionalProperties": False}},
     {"name": "update_household", "description":
@@ -127,6 +142,8 @@ class BenefitsAgent:
         self._verbatim = ""
         self.programs = {}
         self.places = None          # latest find_food_nearby result
+        self.nearby = None          # latest find_places_nearby result
+        self._nearby_turn = None
         self._shown_turn = None     # turn whose searches are on screen
         self._food_turn = None      # turn that last looked up food sites
         self.trace = []
@@ -144,6 +161,8 @@ class BenefitsAgent:
                 self.programs, self._shown_turn = {}, self.state.turn
                 if self._food_turn != self.state.turn:
                     self.places = None
+                if self._nearby_turn != self.state.turn:
+                    self.nearby = None
             self.programs.update({item["id"]: item for item in matches})
             return {"programs": matches, "screened": False,
                     "note": "Matches are based on topics, not eligibility."}
@@ -157,6 +176,15 @@ class BenefitsAgent:
                 return {"error": "The city's food site list couldn't be reached. Suggest calling 311 "
                                  "or the Food Help NYC map: https://finder.nyc.gov/foodhelp/"}
             return self.places
+        if name == "find_places_nearby":
+            if not set(arguments) <= {"kind", "zip_code", "borough"} or "kind" not in arguments or len(arguments) < 2:
+                raise ValueError("give kind plus zip_code or borough")
+            try:
+                self.nearby = find_places(arguments["kind"], arguments.get("zip_code"), arguments.get("borough"))
+                self._nearby_turn = self.state.turn
+            except PlacesUnavailable:
+                return {"error": "NYC Open Data couldn't be reached for nearby places. Suggest calling 311."}
+            return self.nearby
         if name == "update_household":
             if set(arguments) != {"updates"}:
                 raise ValueError("expected only updates")
@@ -187,7 +215,7 @@ class BenefitsAgent:
         if not self.state.missing() and self._last_key == self.state.profile().canonical():
             current = self._last_screen
         return self.state.snapshot() | {
-            "programs": list(self.programs.values()), "screening": current, "food": self.places,
+            "programs": list(self.programs.values()), "screening": current, "food": self.places, "nearby": self.nearby,
             "trace": self.trace[-12:], "turns": self.state.turn,
             "screen_calls": self.screen_calls,
         }

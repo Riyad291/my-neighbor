@@ -6,9 +6,13 @@
   <title>Neighbor — NYC Benefits Navigator</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/city.js" defer></script>
+  <script src="/assets/sprite.js" defer></script>
   <script src="/assets/app.js" defer></script>
 </head>
 <body data-state="idle">
+<canvas class="city" id="city" aria-hidden="true"></canvas>
+<div class="city-shade" aria-hidden="true"></div>
 <header class="bar">
   <a class="brand" href="/" aria-label="Neighbor home"><span class="brand-mark">n<span>·</span></span>neighbor</a>
   <div class="bar-actions">
@@ -23,11 +27,8 @@
   <div class="orb-stage">
     <button class="orb" id="orb" aria-label="Tap to talk" disabled>
       <span class="orb-halo" aria-hidden="true"></span>
-      <span class="orb-glass" aria-hidden="true">
-        <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
-        <span class="orb-shine"></span>
-      </span>
-      <span class="orb-ring" aria-hidden="true"></span>
+      <canvas id="sprite" width="32" height="32" aria-hidden="true"></canvas>
+      <span class="orb-floor" aria-hidden="true"></span>
     </button>
   </div>
 
@@ -37,6 +38,13 @@
     <p class="caption you" id="you"></p>
     <p class="caption neighbor" id="neighbor"></p>
   </div>
+
+  <section class="programs" id="nearby" hidden aria-labelledby="nearby-title">
+    <h2 id="nearby-title"></h2>
+    <p class="fine food-meta" id="nearby-meta"></p>
+    <div class="program-grid" id="nearby-places"></div>
+    <p class="fine">From <a id="nearby-source" href="https://opendata.cityofnewyork.us/" target="_blank" rel="noopener noreferrer">NYC Open Data</a>. Hours can change: call or check before you go.</p>
+  </section>
 
   <section class="programs" id="food" hidden aria-label="Food near you">
     <h2>Food near you</h2>
@@ -55,7 +63,8 @@
 <dialog id="about-dialog">
   <button class="dialog-close" id="close-about" aria-label="Close">×</button>
   <h2>Meet Neighbor</h2>
-  <p>Neighbor is a CUNY Tech Prep research project that helps New Yorkers find free help from the city, the state and nonprofits by talking instead of filling out forms. Tap the bubble, say what’s going on in your own words, then tap it again to stop. Neighbor replies in text and shows programs that may help.</p>
+  <p>Neighbor is a CUNY Tech Prep research project that helps New Yorkers find free help from the city, the state and nonprofits by talking instead of filling out forms. Tap your neighbor, say what’s going on in your own words, then tap again to stop. Neighbor replies in text and shows programs that may help.</p>
+  <p>New York is home to people from all over the world, so every new conversation brings a different neighbor and a different block of the city.</p>
   <p class="mode-note" id="mode-note">Checking how Neighbor is running…</p>
 
   <h3>What you’ll see</h3>
@@ -63,6 +72,7 @@
     <li><strong>Help you can get today</strong>, such as food pantries and soup kitchens, is listed first.</li>
     <li><strong>Programs you apply for</strong>, such as SNAP or rent help, take longer, so each card says who it’s for and links to the official page.</li>
     <li><strong>Food near you:</strong> say your ZIP code or borough and Neighbor lists nearby pantries and soup kitchens, sorted by distance and which are open soonest.</li>
+    <li><strong>Libraries, free computers and public restrooms:</strong> ask for one and say your ZIP code or borough, and Neighbor lists the closest ones from the city’s open data, with today’s hours.</li>
     <li>Neighbor can also ask a few optional questions to estimate which major benefits your household may qualify for.</li>
   </ul>
 
