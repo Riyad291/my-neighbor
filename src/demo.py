@@ -101,6 +101,10 @@ def place_kind(text):
 
 INTERVIEW_OFFER = ("If you'd like, I can also ask a few quick questions to estimate what you may qualify for, "
                    "like SNAP. Would you like that?")
+# Used instead of the offer when eligibility estimates are turned off (NEIGHBOR_LOW_MEMORY=1).
+NO_OFFER = "Tell me about anything else you need, like food, rent, health care, jobs or child care."
+ELIGIBILITY_OFF = ("Eligibility estimates aren't available in this online version, but each card shows who the "
+                   "program is for and links to the official page. Tell me about anything else you need.")
 DECLINE = re.compile(r"not sure|don.?t know|no idea|rather not|prefer not|skip|pass\b|unsure")
 NO = re.compile(r"\b(no|nope|nah|not|don.?t|doesn.?t|isn.?t|aren.?t|none|nobody|neither|never)\b|no one")
 YES = re.compile(r"\b(yes|yeah|yep|yup|sure|correct|right|i do|we do|they do|(s)?he does|i am|we are|absolutely|definitely)\b")
@@ -226,7 +230,10 @@ def spoken_list(programs, most=3):
 
 
 class GuidedDemoModel:
-    def __init__(self):
+    def __init__(self, eligibility=True):
+        # eligibility=False: never offer the eligibility questions (hosts without memory for PolicyEngine).
+        self.eligibility = eligibility
+        self.offer = INTERVIEW_OFFER if eligibility else NO_OFFER
         self.answers, self.stopping = {}, {}
         self.pending = None          # what the last question was about
         self.locked = None           # topic being worked through after a "yes"
@@ -279,7 +286,7 @@ class GuidedDemoModel:
             return self._say("That's okay. Which borough are you in, like Brooklyn, the Bronx or Queens?")
         if answer is False or DECLINE.search(text.lower()):
             self.pending = {"kind": "offer", "topic": None}
-            return self._say("Okay. Each card shows who the program is for. " + INTERVIEW_OFFER)
+            return self._say("Okay. Each card shows who the program is for. " + self.offer)
         if kind == "food_where" and not FOOD.search(text) and len(text.split()) < 8:
             return self._say("I didn't catch a New York City ZIP code. " + ASK_WHERE)
         self.pending = None
@@ -305,7 +312,7 @@ class GuidedDemoModel:
             return self._say("That's okay. Which borough are you in, like Brooklyn, the Bronx or Queens?")
         if parse_yes_no(text) is False or DECLINE.search(text.lower()):
             self.pending = {"kind": "offer", "topic": None}
-            return self._say("Okay. " + INTERVIEW_OFFER)
+            return self._say("Okay. " + self.offer)
         if len(text.split()) < 8 and not place_kind(text):
             return self._say("I didn't catch a New York City ZIP code. " + ASK_WHERE)
         self.pending = None
@@ -316,7 +323,7 @@ class GuidedDemoModel:
         plural, single = PLACE_WORDS[nearby["kind"]]
         if not places:
             self.pending = {"kind": "offer", "topic": None}
-            return self._say(f"I couldn't find {plural} near there. You can call 311 for help. " + INTERVIEW_OFFER)
+            return self._say(f"I couldn't find {plural} near there. You can call 311 for help. " + self.offer)
         first = places[0]
         at = f" at {first['address'].split(',')[0]}" if first["address"] else ""
         today = first["today"][0].lower() + first["today"][1:]
@@ -331,7 +338,7 @@ class GuidedDemoModel:
             self.pending = None
             return self._say(text)
         self.pending = {"kind": "offer", "topic": None}
-        return self._say(text + " " + INTERVIEW_OFFER)
+        return self._say(text + " " + self.offer)
 
     # ----- choosing and wording the next question
     def _topic(self):
@@ -423,6 +430,9 @@ class GuidedDemoModel:
         kind = p["kind"]
         if kind == "offer":
             answer = parse_yes_no(text)
+            if answer is True and not self.eligibility:
+                self.pending = None
+                return "say", ELIGIBILITY_OFF
             if answer is True:
                 return "start", None
             if answer is False or DECLINE.search(text.lower()):
@@ -588,13 +598,13 @@ class GuidedDemoModel:
         if any("nearby places" in e for e in errors):
             self.pending = {"kind": "offer", "topic": None}
             return self._say("I couldn't reach the city's list of places just now. You can call 311 for help. "
-                             + INTERVIEW_OFFER)
+                             + self.offer)
         if nearby:
             return self._place_reply(nearby, search)
         if any("food site list" in e for e in errors):
             self.pending = {"kind": "offer", "topic": None}
             return self._say("I couldn't reach the city's food site list just now. You can call 311, or open the "
-                             "Food Help NYC map at finder.nyc.gov/foodhelp. " + INTERVIEW_OFFER)
+                             "Food Help NYC map at finder.nyc.gov/foodhelp. " + self.offer)
         if food:
             return self._food_reply(food, search)
         if errors:
@@ -644,10 +654,11 @@ class GuidedDemoModel:
                 return self._say(f"{found}. If you need food today, tell me your ZIP code or borough and I'll "
                                  "find food pantries and soup kitchens near you.")
             self.pending = {"kind": "offer", "topic": None}
+            more = ("If you'd like, I can also ask a few quick questions to estimate what you may "
+                    "qualify for. Would you like that?") if self.eligibility else NO_OFFER
             return self._say(f"{found}. "
                              "Each card shows who it's for, so you can check without sharing personal details. "
-                             "If you'd like, I can also ask a few quick questions to estimate what you may "
-                             "qualify for. Would you like that?")
+                             + more)
         elif not lead and self.pending:
             self.turns += 1
             lead = ("Got it. ", "Thanks. ", "Okay. ", "Thank you. ")[self.turns % 4]
@@ -659,7 +670,7 @@ class GuidedDemoModel:
         if not places:
             self.pending = {"kind": "offer", "topic": None}
             return self._say("I couldn't find food sites near there. Call 311 for help finding food today. "
-                             + INTERVIEW_OFFER)
+                             + self.offer)
         first = places[0]
         def said(place):
             status = place["today"][0].lower() + place["today"][1:]
@@ -678,7 +689,7 @@ class GuidedDemoModel:
             self.pending = None
             return self._say(text)
         self.pending = {"kind": "offer", "topic": None}
-        return self._say(text + " " + INTERVIEW_OFFER)
+        return self._say(text + " " + self.offer)
 
     def _summary(self):
         result, self.final = self.final, None

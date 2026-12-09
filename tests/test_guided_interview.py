@@ -211,3 +211,16 @@ def test_specific_words_outrank_broad_ones():
         "walking without some sort of mobility")]
     assert set(ids[:3]) == {"medicare_equipment", "access_a_ride", "traid"}
     assert "rent_freeze" not in ids and "mta_reduced_fare" not in ids
+
+
+def test_low_memory_server_never_offers_eligibility_questions(monkeypatch):
+    from fastapi.testclient import TestClient
+    import src.web as web
+    monkeypatch.setenv("NEIGHBOR_LOW_MEMORY", "1")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    client = TestClient(web.create_app())
+    reply = client.post("/api/chat", json={"message": "I lost my job and need help with rent"}).json()
+    text = reply["messages"][-1]["text"]
+    assert reply["programs"] and "quick questions" not in text
+    text = client.post("/api/chat", json={"message": "yes"}).json()["messages"][-1]["text"]
+    assert "aren't available in this online version" in text

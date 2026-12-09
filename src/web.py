@@ -38,14 +38,22 @@ class Session:
     transcript: list = field(default_factory=list)
 
 
+def _no_screen(profile):
+    raise RuntimeError("Eligibility estimates are turned off on this server (NEIGHBOR_LOW_MEMORY=1).")
+
+
 def create_app(agent_factory=None, mode=None):
     load_dotenv(ROOT / ".env")
     live = bool(os.getenv("ANTHROPIC_API_KEY") and os.getenv("ANTHROPIC_MODEL"))
     selected_mode = mode or ("live" if live else "demo")
+    # Free hosts with ~512 MB can't load PolicyEngine (~1 GB): skip eligibility estimates there.
+    low_memory = os.getenv("NEIGHBOR_LOW_MEMORY") == "1"
     if agent_factory is None:
         def agent_factory():
             # The trained question-order model if one exists, else the fixed order.
             policy = load_policy()
+            if low_memory:
+                return BenefitsAgent(GuidedDemoModel(eligibility=False), screen=_no_screen, policy=policy)
             if selected_mode == "demo":
                 return BenefitsAgent(GuidedDemoModel(), policy=policy)
             from .llm import ClaudeModel

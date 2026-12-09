@@ -10,9 +10,11 @@ data/*.zip
 data/raw/
 *.h5
 
-# Models
+# Models (the two trained models in data/ml/ are committed so hosts don't retrain)
 *.pkl
 *.joblib
+!data/ml/model.joblib
+!data/ml/needs.joblib
 
 # Python
 __pycache__/

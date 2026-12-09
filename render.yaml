@@ -1,0 +1,12 @@
+# Render blueprint: a free web service built from the Dockerfile.
+services:
+  - type: web
+    name: neighbor
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /
+    envVars:
+      # The free plan has 512 MB; PolicyEngine needs ~1 GB, so eligibility estimates are turned off.
+      - key: NEIGHBOR_LOW_MEMORY
+        value: "1"

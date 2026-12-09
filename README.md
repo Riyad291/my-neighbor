@@ -20,8 +20,6 @@ You need Python 3.12; the pinned packages in `requirements-tested.txt` require i
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-tested.txt
-python -m scripts.train_model --rounds 0     # build the question-order model (~1 min)
-python -m scripts.train_needs                # build the need-matching model (~1 min)
 python -m src.web
 ```
 
@@ -29,9 +27,22 @@ Open **http://127.0.0.1:8000** in Chrome, Edge or Safari and allow the
 microphone. Firefox has no speech recognition, and the microphone only works
 on `localhost` or HTTPS.
 
-The two model files aren't committed (`*.joblib` is gitignored), so run both
-training commands once after cloning. Without them the app still works, using
-keyword search and a fixed question order.
+The two trained models (`data/ml/model.joblib` and `data/ml/needs.joblib`) are
+committed, so the app is ready after installing. After you add training data,
+retrain (see Machine learning below) and commit the updated model files.
+
+### Put it online (Render)
+
+The repo includes a `Dockerfile` and a `render.yaml` blueprint for Render's free
+plan. On render.com, choose **New → Blueprint**, connect this GitHub repo, and
+apply. Render builds the app and gives it a public HTTPS link; every push to
+`main` redeploys it.
+
+The free plan has 512 MB of memory, and PolicyEngine needs about 1 GB, so
+`render.yaml` sets `NEIGHBOR_LOW_MEMORY=1`. That turns off only the optional
+eligibility questions; talking, program cards and nearby places all work. The
+free plan also sleeps after about 15 minutes without visitors, so the first
+visit after that takes about a minute. Run the app locally for the full version.
 
 ### How the conversation runs
 
