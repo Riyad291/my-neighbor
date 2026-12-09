@@ -16,8 +16,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offse
 /* top bar */
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 28px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-size:22px;font-weight:650;letter-spacing:-.6px}
-.brand-mark{width:34px;height:34px;border-radius:11px;background:#ffffff14;border:1px solid #ffffff22;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:28px;line-height:1}
-.brand-mark span{color:var(--lime)}
+.brand-mark{width:34px;height:34px;border:1px solid #ffffff22;border-radius:4px;color:var(--ink);image-rendering:pixelated}
+.brand-word{display:block;color:var(--ink)}
 .bar-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .pill{background:#ffffff10;border:1px solid #ffffff22;color:var(--muted);font-size:12px;padding:7px 12px;border-radius:999px}
 .pill:hover{background:#ffffff1c;color:var(--ink)}
@@ -85,7 +85,7 @@ dialog ul{padding-left:20px;margin:0}
 dialog li{margin-bottom:6px}
 .dialog-close{position:absolute;top:14px;right:16px;border:0;background:none;font-size:26px;color:#6f7d78;line-height:1}
 
-@media(max-width:600px){.bar{padding:16px}.brand{font-size:19px}#new-chat{order:-1}.pill{font-size:11px;padding:6px 10px}.caption.neighbor{font-size:17px}}
+@media(max-width:600px){.bar{padding:16px}.brand .brand-word{width:118px;height:20px}#new-chat{order:-1}.pill{font-size:11px;padding:6px 10px}.caption.neighbor{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.orb canvas,.orb.swap canvas,.city.swap{animation:none!important}}
 
 /* food near you */

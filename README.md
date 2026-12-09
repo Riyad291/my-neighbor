@@ -212,8 +212,6 @@ different look, because New York is home to people from everywhere. Behind it,
 an 8-bit New York street (`web/city.js`) with taxis, buses and people walking
 changes with each new conversation too.
 
-The look before these changes is saved as the git tag `ui-original`.
-
 ## Privacy
 
 - **Speech:** recognition happens in the browser (Web Speech API, in
