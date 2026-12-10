@@ -1,4 +1,4 @@
-# Neighbor: NYC benefits navigator
+# Neighbor: NYC Resource Navigator
 
 Neighbor helps New Yorkers find free help from the city, the state and
 nonprofits by talking instead of filling out forms. You tap the 8-bit
